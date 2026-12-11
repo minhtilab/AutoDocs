@@ -1,0 +1,108 @@
+import Dexie from 'dexie';
+import ExcelJS from 'exceljs';
+import { INITIAL_KITS, INITIAL_LEDGER, INITIAL_STOCK } from './presets.js';
+
+const hasIDB = typeof indexedDB !== 'undefined';
+let db = null;
+if (hasIDB) {
+  db = new Dexie('minhtilab_autodocs_bom_v1');
+  db.version(1).stores({
+    kv: 'key',
+  });
+}
+
+let memoryFallback = null;
+
+function cloneDefaults() {
+  return {
+    kits: structuredClone(INITIAL_KITS),
+    stock: structuredClone(INITIAL_STOCK),
+    ledger: structuredClone(INITIAL_LEDGER),
+  };
+}
+
+export async function loadWarehouseState() {
+  if (!db) {
+    if (!memoryFallback) memoryFallback = cloneDefaults();
+    return structuredClone(memoryFallback);
+  }
+  const saved = await db.kv.get('state');
+  if (saved?.value) return saved.value;
+  const fresh = cloneDefaults();
+  await db.kv.put({ key: 'state', value: fresh });
+  return fresh;
+}
+
+export async function saveWarehouseState(state) {
+  if (!db) {
+    memoryFallback = structuredClone(state);
+    return;
+  }
+  await db.kv.put({ key: 'state', value: state });
+}
+
+export async function resetWarehouseState() {
+  const fresh = cloneDefaults();
+  await saveWarehouseState(fresh);
+  return fresh;
+}
+
+export async function exportWarehouseXlsxBuffer(state) {
+  const wb = new ExcelJS.Workbook();
+
+  const wsStock = wb.addWorksheet('Stock_Levels');
+  const sKeys = ['warehouse', 'sku', 'name', 'onHand', 'reorderPoint', 'reorderQty', 'unitCost', 'supplierEmail'];
+  wsStock.columns = sKeys.map((k) => ({ header: k, key: k, width: 20 }));
+  wsStock.getRow(1).font = { bold: true };
+  state.stock.forEach((r) => wsStock.addRow(r));
+
+  const wsLedger = wb.addWorksheet('Stock_Ledger');
+  const lKeys = ['ts', 'warehouse', 'action', 'details'];
+  wsLedger.columns = lKeys.map((k) => ({ header: k, key: k, width: 26 }));
+  wsLedger.getRow(1).font = { bold: true };
+  state.ledger.forEach((r) => wsLedger.addRow(r));
+
+  return wb.xlsx.writeBuffer();
+}
+
+export async function importWarehouseXlsxBuffer(arrayBuffer, currentState) {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(arrayBuffer);
+  const ws = wb.getWorksheet('Stock_Levels') || wb.worksheets[0];
+  if (!ws) return currentState;
+
+  const importedStock = [];
+  ws.eachRow((row, idx) => {
+    if (idx === 1) return;
+    const warehouse = String(row.getCell(1).text || '').trim();
+    const sku = String(row.getCell(2).text || '').trim();
+    if (!warehouse || !sku) return;
+    importedStock.push({
+      warehouse,
+      sku,
+      name: String(row.getCell(3).text || sku).trim(),
+      onHand: Number(row.getCell(4).value ?? 0),
+      reorderPoint: Number(row.getCell(5).value ?? 10),
+      reorderQty: Number(row.getCell(6).value ?? 40),
+      unitCost: Number(row.getCell(7).value ?? 20),
+      supplierEmail: String(row.getCell(8).text || '').trim(),
+    });
+  });
+
+  if (!importedStock.length) return currentState;
+  const next = {
+    ...currentState,
+    stock: importedStock,
+    ledger: [
+      {
+        ts: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        warehouse: 'ALL',
+        action: 'XLSX_SNAPSHOT_IMPORT',
+        details: `Imported ${importedStock.length} warehouse SKU records locally`,
+      },
+      ...currentState.ledger,
+    ],
+  };
+  await saveWarehouseState(next);
+  return next;
+}
