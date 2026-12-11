@@ -10,33 +10,33 @@
 .lp-aurora {
   position: absolute;
   inset: 0;
-  height: 920px;
+  height: 980px;
   pointer-events: none;
   background:
-    radial-gradient(620px 380px at 18% 14%, rgba(59, 130, 246, 0.15), transparent 70%),
-    radial-gradient(560px 360px at 82% 16%, rgba(99, 102, 241, 0.14), transparent 70%),
-    radial-gradient(520px 340px at 50% 42%, rgba(16, 185, 129, 0.1), transparent 72%);
+    radial-gradient(880px 440px at 14% 12%, rgba(59, 130, 246, 0.16), transparent 72%),
+    radial-gradient(820px 420px at 86% 15%, rgba(99, 102, 241, 0.15), transparent 72%),
+    radial-gradient(760px 380px at 50% 44%, rgba(16, 185, 129, 0.1), transparent 74%);
 }
 
 [data-theme='dark'] .lp-aurora {
   background:
-    radial-gradient(680px 420px at 20% 12%, rgba(37, 99, 235, 0.26), transparent 70%),
-    radial-gradient(600px 380px at 80% 18%, rgba(124, 58, 237, 0.22), transparent 70%),
-    radial-gradient(540px 340px at 50% 45%, rgba(16, 185, 129, 0.14), transparent 72%);
+    radial-gradient(920px 460px at 15% 12%, rgba(37, 99, 235, 0.28), transparent 72%),
+    radial-gradient(840px 420px at 85% 16%, rgba(124, 58, 237, 0.24), transparent 72%),
+    radial-gradient(760px 380px at 50% 46%, rgba(16, 185, 129, 0.15), transparent 74%);
 }
 
 .lp-grid-bg {
   position: absolute;
   inset: 0;
-  height: 860px;
+  height: 920px;
   pointer-events: none;
-  background-size: 36px 36px;
+  background-size: 38px 38px;
   background-image:
     linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
     linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
-  mask-image: radial-gradient(ellipse 85% 72% at 50% 22%, #000 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 72% at 50% 22%, #000 30%, transparent 100%);
-  opacity: 0.7;
+  mask-image: radial-gradient(ellipse 92% 74% at 50% 24%, #000 32%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 74% at 50% 24%, #000 32%, transparent 100%);
+  opacity: 0.72;
 }
 
 .lp-nav-wrap {
@@ -47,20 +47,20 @@
 }
 
 .lp-nav-capsule {
-  max-width: 1120px;
+  width: min(1440px, 100%);
   margin: 0 auto;
-  height: 54px;
-  padding: 0 12px 0 16px;
+  height: 56px;
+  padding: 0 14px 0 18px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in srgb, var(--border-strong) 75%, transparent);
-  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1);
+  background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 78%, transparent);
+  box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.12);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 }
 
 .lp-brand {
@@ -68,10 +68,11 @@
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-size: 14.5px;
+  font-size: 15px;
   letter-spacing: -0.02em;
   color: var(--text-primary);
   cursor: pointer;
+  text-decoration: none;
 }
 
 .lp-brand-mark {
@@ -90,7 +91,7 @@
 .lp-nav-links {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
 }
 
 .lp-nav-link {
@@ -98,10 +99,11 @@
   border: 0;
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   padding: 4px 0;
+  text-decoration: none;
   transition: color 0.15s;
 }
 
@@ -109,8 +111,11 @@
   color: var(--accent);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .lp-nav-links {
     display: none;
+  }
+  .lp-nav-wrap {
+    padding: 0 12px;
   }
 }

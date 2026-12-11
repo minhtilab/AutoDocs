@@ -1,15 +1,16 @@
 {
   "name": "minhtilab-autodocs",
-  "version": "1.0.0",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
-  "description": "MinhTiLab Local-First Paperwork & Google Workspace Plugin Hub (docs.minhtilab.com)",
+  "description": "MinhTiLab AutoDocs v6.0 — Free Local-First Paperwork, Google Workspace & 8-Gate GEO/WebMCP Reference Hub (docs.minhtilab.com)",
   "scripts": {
     "check:arch": "node scripts/check-architecture.mjs",
+    "check:geo": "node scripts/check-geo.mjs --dir=dist",
     "test": "node scripts/run-tests.mjs",
     "prebuild": "node scripts/check-architecture.mjs",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build && node scripts/generate-geo.mjs && node scripts/check-geo.mjs --dir=dist"
   },
   "dependencies": {
     "dexie": "^4.0.10",

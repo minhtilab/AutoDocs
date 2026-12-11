@@ -1,19 +1,22 @@
 import { renderEnterprisePage } from '../landing/enterprise-page.js';
 import { renderHomePage } from '../landing/home-page.js';
+import { renderToolSeoPage } from '../landing/tool-seo-page.js';
 import { renderFolderExplorer } from './explorer.js';
 import { iconEl } from './icons.js';
-import { getLang, onLangChange, pick, t } from './i18n.js';
+import { getLang, onLangChange, pick, setLang, t } from './i18n.js';
 import { startNetworkGuard } from './network-guard.js';
 import { getPluginById, listPlugins } from './registry.js';
 import { goEnterprise, goHome, navigateToPlugin, parseHashRoute, startRouter } from './router.js';
 import { applyThemeToDom } from './theme.js';
 import { renderStudioTopbar } from './topbar.js';
 import { el } from './ui.js';
+import { registerWebMcpTools } from './webmcp.js';
 import { getOrPickSession, listWorkspaceTree, updateWorkspaceSession } from './workspace-db.js';
 
 export function createStudioShell(rootEl) {
   applyThemeToDom();
   startNetworkGuard();
+  registerWebMcpTools();
 
   let explorerCollapsed = typeof window !== 'undefined' && window.innerWidth < 1024;
   let activeSessionId = '';
@@ -25,6 +28,10 @@ export function createStudioShell(rootEl) {
     const seq = ++renderSeq;
     const plugins = listPlugins();
     const route = parseHashRoute(plugins[0]?.id || 'batch-docs');
+
+    if (route.routeLang === 'en' || route.routeLang === 'vi') {
+      setLang(route.routeLang, false);
+    }
 
     if (typeof activeCleanup === 'function') {
       activeCleanup();
@@ -38,6 +45,11 @@ export function createStudioShell(rootEl) {
     }
     if (route.surface === 'enterprise') {
       renderEnterprisePage(rootEl);
+      window.scrollTo?.(0, 0);
+      return;
+    }
+    if (route.surface === 'tool-seo') {
+      renderToolSeoPage(rootEl, getPluginById(route.pluginId), route.routeLang);
       window.scrollTo?.(0, 0);
       return;
     }

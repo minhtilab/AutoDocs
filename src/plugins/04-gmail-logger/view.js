@@ -1,4 +1,6 @@
 import { pick, t } from '../../core/i18n.js';
+import { pushPipelinePayload } from '../../core/pipeline-bus.js';
+import { navigateToPlugin } from '../../core/router.js';
 import { el, iconBtn, renderBlueprintBox, showToast } from '../../core/ui.js';
 import { buildGmailLoggerAppsScript } from './blueprint.js';
 import { GMAIL_PRESETS } from './presets.js';
@@ -61,7 +63,7 @@ export async function mount(container, ctx) {
     const seen = testDedupe ? new Set([cfg.sampleEmails[0]?.msgId]) : new Set();
     const extracted = simulateEmailExtraction(cfg.sampleEmails, seen);
 
-    const toolbar = el('div', { className: 'toolbar-bar' }, [
+    const toolbar = el('div', { className: 'toolbar-bar', 'data-webmcp-tool': 'gmail_to_sheets_drive_logger' }, [
       el('div', { className: 'seg-switch' }, Object.values(GMAIL_PRESETS).map((p) =>
         el('button', {
           type: 'button',
@@ -79,6 +81,31 @@ export async function mount(container, ctx) {
             testDedupe = !testDedupe;
             showToast(testDedupe ? t('skippedDup') : t('loggedOk'));
             render();
+          },
+        }),
+        iconBtn({
+          icon: 'docs',
+          label: t('pipeToDocs'),
+          className: 'btn sm',
+          onClick: () => {
+            const targetPreset = presetKey === 'tour-bookings' ? 'tour-dmc' : 'b2b-quotes';
+            const pipedRows = extracted.map((row) => ({
+              Doc_ID: row.refCode || 'GMAIL-101',
+              Client_Or_Group: row.sender || 'Gmail Extracted Sender',
+              Company_Or_Partner: row.subject || 'Gmail Auto-Logger',
+              Service_Or_Scope: `Drive Archive: ${row.driveArchivePath}`,
+              Date_Range: row.targetDate || new Date().toISOString().slice(0, 10),
+              Total_Or_Payment: row.extractedAmount || 'Verified',
+              Email: row.sender || '',
+              Special_Notes: `RFC Message-ID: ${row.msgId} • Piped 100% in browser RAM.`,
+            }));
+            pushPipelinePayload({
+              targetPluginId: 'batch-docs',
+              sourcePluginId: 'gmail-logger',
+              rows: pipedRows,
+              preset: targetPreset,
+            });
+            navigateToPlugin('batch-docs', { preset: targetPreset });
           },
         }),
       ]),

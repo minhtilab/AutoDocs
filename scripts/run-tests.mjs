@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
 
+import { consumePipelinePayload, peekPipelinePayload, pushPipelinePayload } from '../src/core/pipeline-bus.js';
 import {
   createWorkspaceFolder,
   createWorkspaceSession,
@@ -13,18 +14,22 @@ import {
 import { buildBatchDocsAppsScript } from '../src/plugins/01-batch-docs/blueprint.js';
 import { buildStarterTemplateDocxBlob, generateBatchDocxZip } from '../src/plugins/01-batch-docs/docx-engine.js';
 import { BATCH_PRESETS } from '../src/plugins/01-batch-docs/presets.js';
+import batchSeo from '../src/plugins/01-batch-docs/seo.js';
 import { exportRowsToXlsxBuffer, parseSpreadsheetBuffer } from '../src/plugins/01-batch-docs/spreadsheet-io.js';
 
 import { buildBomSheetsAppsScript } from '../src/plugins/02-bom-cockpit/blueprint.js';
 import { computeMaxBuildableKits, fulfillKitSale, getLowStockAlerts } from '../src/plugins/02-bom-cockpit/engine.js';
+import bomSeo from '../src/plugins/02-bom-cockpit/seo.js';
 import { exportWarehouseXlsxBuffer, importWarehouseXlsxBuffer, resetWarehouseState } from '../src/plugins/02-bom-cockpit/store.js';
 
 import { buildDriveGatekeeperAppsScript } from '../src/plugins/03-drive-gatekeeper/blueprint.js';
 import { GATEKEEPER_PRESETS } from '../src/plugins/03-drive-gatekeeper/presets.js';
+import gateSeo from '../src/plugins/03-drive-gatekeeper/seo.js';
 import { buildStandardFolderTreePreview, createGateSession, expireGateSession } from '../src/plugins/03-drive-gatekeeper/simulator.js';
 
 import { buildGmailLoggerAppsScript } from '../src/plugins/04-gmail-logger/blueprint.js';
 import { GMAIL_PRESETS } from '../src/plugins/04-gmail-logger/presets.js';
+import gmailSeo from '../src/plugins/04-gmail-logger/seo.js';
 import { simulateEmailExtraction } from '../src/plugins/04-gmail-logger/simulator.js';
 
 // 0. Test TypingMind Workspace Folders & Saved Sessions DB + JSON Backup/Restore
@@ -36,6 +41,22 @@ await importWorkspaceJson(backup);
 const tree = await listWorkspaceTree();
 assert.ok(tree.folders.some((f) => f.name === 'VIP Australia Retainers'), 'Custom folder must persist across JSON backup/restore');
 assert.ok(tree.sessions.some((s) => s.title === 'Sydney Tour Batch' && s.data?.rows?.[0]?.Doc_ID === 'TEST-1'), 'Saved session data must persist');
+
+// 0b. Test 1-Click In-RAM PipelineBus + 4 Plugin SEO/WebMCP Contracts
+pushPipelinePayload({
+  targetPluginId: 'batch-docs',
+  sourcePluginId: 'bom-cockpit',
+  rows: [{ Doc_ID: 'PO-RAM-1', Client_Or_Group: 'Supplier A' }],
+  preset: 'b2b-quotes',
+});
+assert.equal(peekPipelinePayload('batch-docs')?.rows.length, 1);
+const consumed = consumePipelinePayload('batch-docs');
+assert.equal(consumed?.rows[0].Doc_ID, 'PO-RAM-1');
+assert.equal(consumePipelinePayload('batch-docs'), null, 'Consumed pipeline payload must clear from RAM queue');
+
+for (const seo of [batchSeo, bomSeo, gateSeo, gmailSeo]) {
+  assert.ok(seo.slugs.en && seo.slugs.vi && seo.mcpTool.name, `Valid SEO/WebMCP contract required for ${seo.pluginId}`);
+}
 
 // 1. Test Plugin 1: Spreadsheet Roundtrip + Batch .DOCX .ZIP + Custom Template Merge + Apps Script
 const tourRows = BATCH_PRESETS['tour-dmc'].rows;
@@ -82,4 +103,4 @@ const secondPass = simulateEmailExtraction(mailCfg.sampleEmails, new Set([mailCf
 assert.equal(secondPass[0].status, 'SKIPPED_DUPLICATE_MSG_ID');
 assert.ok(buildGmailLoggerAppsScript(mailCfg).includes('MAX_THREADS_PER_RUN: 20'));
 
-console.log('✅ TYPINGMIND WORKSPACE FOLDERS/SESSIONS + ALL 4 PLUGINS PASSED END-TO-END TESTS!');
+console.log('✅ WORKSPACE DB + 1-CLICK RAM PIPELINEBUS + WEBMCP CONTRACTS + ALL 4 PLUGINS PASSED END-TO-END TESTS!');

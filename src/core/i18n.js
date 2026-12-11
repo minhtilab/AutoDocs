@@ -70,6 +70,9 @@ const DICT = {
     loggedOk: 'Logged',
     skippedDup: 'Duplicate Skipped',
     extractedRows: 'Extracted Sheets & Calendar Output',
+    pipeToDocs: 'Pipe → Docs',
+    pipedToast: 'Piped records directly in RAM (0 B uploaded).',
+    techSpecsLink: 'Specs & Guide',
   },
   vi: {
     newSession: 'Mới',
@@ -138,10 +141,21 @@ const DICT = {
     loggedOk: 'Đã ghi sổ',
     skippedDup: 'Bỏ qua trùng',
     extractedRows: 'Dữ liệu bóc sang Sheets, Drive & Calendar',
+    pipeToDocs: 'Chuyển → Văn bản',
+    pipedToast: 'Đã chuyển dữ liệu trực tiếp trong RAM (0 B gửi đi).',
+    techSpecsLink: 'Chi tiết & Hỏi đáp',
   },
 };
 
+function getUrlExplicitLang() {
+  if (typeof window === 'undefined') return '';
+  const m = (window.location.pathname || '').match(/(?:^|\/)(en|vi)(?:\/|$)/);
+  return m ? m[1] : '';
+}
+
 function detectInitialLangSync() {
+  const urlLang = getUrlExplicitLang();
+  if (urlLang) return urlLang;
   try {
     if (localStorage.getItem(MANUAL_KEY) === '1') {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -149,7 +163,6 @@ function detectInitialLangSync() {
     }
     const cachedCountry = sessionStorage.getItem(GEO_CACHE_KEY);
     if (cachedCountry) return cachedCountry === 'VN' ? 'vi' : 'en';
-
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     if (tz === 'Asia/Ho_Chi_Minh' || tz === 'Asia/Saigon') return 'vi';
   } catch (_) {}
@@ -174,8 +187,8 @@ export function setLang(next, isManual = true) {
   if (changed) listeners.forEach((fn) => fn(currentLang));
 }
 
-// Auto-detect EN / VI by real IP country (VN -> VI, International -> EN) unless user manually chose
 export async function detectGeoIpLanguage() {
+  if (getUrlExplicitLang()) return;
   try {
     if (localStorage.getItem(MANUAL_KEY) === '1') return;
     if (sessionStorage.getItem(GEO_CACHE_KEY)) return;

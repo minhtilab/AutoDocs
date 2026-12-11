@@ -5,6 +5,7 @@ const MAX_LINES = 220;
 const SRC_DIR = path.resolve('src');
 const PLUGINS_DIR = path.join(SRC_DIR, 'plugins');
 const CORE_DIR = path.join(SRC_DIR, 'core');
+const LANDING_DIR = path.join(SRC_DIR, 'landing');
 
 let errors = [];
 let checkedFiles = 0;
@@ -32,51 +33,80 @@ for (const file of walk(SRC_DIR)) {
   }
 }
 
-// 2. Enforce Zero Core->Plugin hardcoding ("Everything is a Plugin")
-for (const file of walk(CORE_DIR)) {
+// 2. Enforce Zero Core/Landing -> Plugin hardcoding ("Everything is a Plugin")
+for (const file of [...walk(CORE_DIR), ...walk(LANDING_DIR)]) {
   const rel = path.relative(process.cwd(), file);
   if (rel.endsWith('registry.js')) continue; // registry uses dynamic glob discovery only
   const content = fs.readFileSync(file, 'utf8');
   if (content.includes('../plugins/') || content.includes('src/plugins/')) {
-    errors.push(`[CORE_COUPLING_VIOLATION] ${rel} directly references plugins/. Core must stay 100% plugin-agnostic.`);
+    errors.push(`[CORE_COUPLING_VIOLATION] ${rel} directly references plugins/. Core & Landing must stay 100% plugin-agnostic.`);
   }
 }
 
-// 3. Enforce Plugin Manifest Contract on every folder inside src/plugins/
+// 3. Enforce Plugin Manifest + GEO/SEO 6-Block Contract on every folder inside src/plugins/
 if (fs.existsSync(PLUGINS_DIR)) {
   const pluginFolders = fs.readdirSync(PLUGINS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory());
   if (pluginFolders.length === 0) {
     errors.push('[NO_PLUGINS] No plugin folders found in src/plugins/.');
   }
   const seenIds = new Set();
+  const seenSlugs = new Set();
+
   for (const folder of pluginFolders) {
     const manifestPath = path.join(PLUGINS_DIR, folder.name, 'manifest.js');
     const viewPath = path.join(PLUGINS_DIR, folder.name, 'view.js');
+    const seoPath = path.join(PLUGINS_DIR, folder.name, 'seo.js');
+
     if (!fs.existsSync(manifestPath)) {
       errors.push(`[PLUGIN_CONTRACT] src/plugins/${folder.name} is missing manifest.js`);
       continue;
     }
-    if (!fs.existsSync(viewPath)) {
-      errors.push(`[PLUGIN_CONTRACT] src/plugins/${folder.name} is missing view.js`);
+    if (!fs.existsSync(viewPath)) errors.push(`[PLUGIN_CONTRACT] src/plugins/${folder.name} is missing view.js`);
+    if (!fs.existsSync(seoPath)) {
+      errors.push(`[PLUGIN_GEO_CONTRACT] src/plugins/${folder.name} is missing seo.js`);
+      continue;
     }
-    const mod = await import(`file://${manifestPath}`);
-    const m = mod.default;
+
+    const m = (await import(`file://${manifestPath}`)).default;
     for (const key of ['id', 'order', 'category', 'title', 'subtitle', 'badge', 'loadView']) {
-      if (!m || !(key in m)) {
-        errors.push(`[PLUGIN_MANIFEST] src/plugins/${folder.name}/manifest.js missing required field "${key}"`);
-      }
+      if (!m || !(key in m)) errors.push(`[PLUGIN_MANIFEST] src/plugins/${folder.name}/manifest.js missing "${key}"`);
     }
     if (m?.id) {
       if (seenIds.has(m.id)) errors.push(`[DUPLICATE_PLUGIN_ID] "${m.id}" registered more than once.`);
       seenIds.add(m.id);
     }
+
+    const s = (await import(`file://${seoPath}`)).default;
+    if (!s || s.pluginId !== m?.id) {
+      errors.push(`[PLUGIN_GEO_CONTRACT] src/plugins/${folder.name}/seo.js pluginId must match "${m?.id}"`);
+    }
+    if (!s?.mcpTool?.name || !s?.mcpTool?.description) {
+      errors.push(`[PLUGIN_WEBMCP] src/plugins/${folder.name}/seo.js missing mcpTool.{name,description}`);
+    }
+    for (const lang of ['en', 'vi']) {
+      const slug = s?.slugs?.[lang];
+      if (!slug) errors.push(`[PLUGIN_GEO_SLUG] src/plugins/${folder.name}/seo.js missing slugs.${lang}`);
+      else {
+        const key = `${lang}:${slug}`;
+        if (seenSlugs.has(key)) errors.push(`[DUPLICATE_GEO_SLUG] "${key}" used by multiple plugins.`);
+        seenSlugs.add(key);
+      }
+      const block = s?.[lang];
+      const words = String(block?.answerFirst || '').trim().split(/\s+/).filter(Boolean).length;
+      if (words < 35) {
+        errors.push(`[ANTI_THIN_CONTENT] src/plugins/${folder.name}/seo.js ${lang}.answerFirst too thin (${words} words; min 35).`);
+      }
+      if (!Array.isArray(block?.specs) || block.specs.length < 4 || !Array.isArray(block?.faqs) || block.faqs.length < 3) {
+        errors.push(`[ZAPIER_6_BLOCK] src/plugins/${folder.name}/seo.js ${lang} requires >=4 specs and >=3 FAQs.`);
+      }
+    }
   }
 }
 
 if (errors.length > 0) {
-  console.error('\n❌ ARCHITECTURE GATE FAILED:');
+  console.error('\n❌ ARCHITECTURE & GEO CONTRACT GATE FAILED:');
   for (const err of errors) console.error('  -', err);
   process.exit(1);
 } else {
-  console.log(`✅ ARCHITECTURE GATE PASSED: ${checkedFiles} source files verified (all <= ${MAX_LINES} lines, 100% decoupled plugins).`);
+  console.log(`✅ ARCHITECTURE & GEO GATE PASSED: ${checkedFiles} source files verified (all <= ${MAX_LINES} lines, 100% decoupled plugins + 6-block GEO contracts).`);
 }

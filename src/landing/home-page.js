@@ -1,7 +1,7 @@
 import { brandChipEl } from '../core/brand-icons.js';
 import { iconEl } from '../core/icons.js';
 import { getLang, setLang } from '../core/i18n.js';
-import { goEnterprise, navigateToPlugin } from '../core/router.js';
+import { goEnterprise, goHome, navigateToPlugin, withBase } from '../core/router.js';
 import { getTheme, toggleTheme } from '../core/theme.js';
 import { el } from '../core/ui.js';
 import { renderBentoAndTools } from './bento-section.js';
@@ -11,6 +11,12 @@ import { renderHeroShowcase } from './hero-showcase.js';
 export function renderHomePage(rootEl) {
   const lang = getLang();
   const L = LANDING_COPY[lang];
+  if (typeof document !== 'undefined') {
+    document.title =
+      lang === 'vi'
+        ? 'MinhTiLab AutoDocs — Trạm Trộn Văn Bản, Kho BOM & Google Workspace Miễn Phí (Local-First)'
+        : 'MinhTiLab AutoDocs — Free Local-First Paperwork & Google Workspace Studio';
+  }
   rootEl.innerHTML = '';
 
   const themeBtn = el(
@@ -31,7 +37,7 @@ export function renderHomePage(rootEl) {
 
   const nav = el('div', { className: 'lp-nav-wrap' }, [
     el('header', { className: 'lp-nav-capsule' }, [
-      el('div', { className: 'lp-brand' }, [
+      el('div', { className: 'lp-brand', onClick: () => goHome(lang) }, [
         el('span', { className: 'lp-brand-mark', text: 'MT' }),
         el('span', { text: 'MinhTiLab AutoDocs' }),
       ]),
@@ -48,8 +54,9 @@ export function renderHomePage(rootEl) {
           text: L.navGoogle,
           onClick: () => document.getElementById('lp-google')?.scrollIntoView({ behavior: 'smooth' }),
         }),
+        el('a', { className: 'lp-nav-link', href: 'https://minhtilab.com', target: '_blank', rel: 'noopener', text: 'MinhTiLab Hub' }),
         el('a', { className: 'lp-nav-link', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener', text: L.navTour }),
-        el('button', { type: 'button', className: 'lp-nav-link', text: L.navTeams, onClick: () => goEnterprise() }),
+        el('button', { type: 'button', className: 'lp-nav-link', text: L.navTeams, onClick: () => goEnterprise(lang) }),
       ]),
       el('div', { className: 'btn-row' }, [
         themeBtn,
@@ -58,14 +65,20 @@ export function renderHomePage(rootEl) {
           className: 'btn sm',
           style: 'border-radius:999px;',
           text: lang.toUpperCase(),
-          onClick: () => setLang(lang === 'en' ? 'vi' : 'en', true),
+          onClick: () => {
+            const next = lang === 'en' ? 'vi' : 'en';
+            setLang(next, true);
+            if (typeof window !== 'undefined' && /\/(en|vi)(\/|$)/.test(window.location.pathname)) {
+              goHome(next);
+            }
+          },
         }),
         el(
           'button',
           {
             type: 'button',
             className: 'btn sm primary',
-            style: 'border-radius:999px;padding:0 14px;',
+            style: 'border-radius:999px;padding:0 16px;',
             onClick: () => navigateToPlugin('batch-docs'),
           },
           [iconEl('play', 12), el('span', { text: L.openStudio })]
@@ -116,8 +129,10 @@ export function renderHomePage(rootEl) {
   const footer = el('footer', { className: 'lp-footer' }, [
     el('span', { text: L.footerLeft }),
     el('div', { className: 'btn-row' }, [
-      el('button', { type: 'button', className: 'btn sm ghost', text: L.navTeams, onClick: () => goEnterprise() }),
-      el('a', { className: 'btn sm ghost', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener', text: L.navTour }),
+      el('a', { className: 'btn sm ghost', href: withBase('llms.txt'), target: '_blank', rel: 'noopener', text: 'llms.txt' }),
+      el('a', { className: 'btn sm ghost', href: withBase('.well-known/ai-catalog.json'), target: '_blank', rel: 'noopener', text: 'WebMCP Catalog' }),
+      el('button', { type: 'button', className: 'btn sm ghost', text: L.navTeams, onClick: () => goEnterprise(lang) }),
+      el('a', { className: 'btn sm ghost', href: 'https://minhtilab.com', target: '_blank', rel: 'noopener', text: 'minhtilab.com' }),
     ]),
   ]);
 

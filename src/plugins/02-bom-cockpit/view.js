@@ -1,4 +1,6 @@
 import { t } from '../../core/i18n.js';
+import { pushPipelinePayload } from '../../core/pipeline-bus.js';
+import { navigateToPlugin } from '../../core/router.js';
 import { downloadBlob, el, fileUploadBtn, iconBtn, renderBlueprintBox, showToast } from '../../core/ui.js';
 import { buildBomSheetsAppsScript } from './blueprint.js';
 import { computeMaxBuildableKits, fulfillKitSale, getLowStockAlerts, receiveRestockForLowItems } from './engine.js';
@@ -44,8 +46,9 @@ export async function mount(container, ctx) {
     const whAlerts = getLowStockAlerts(state.stock, selectedWh);
     const activeKit = state.kits.find((k) => k.kitId === selectedKitId) || state.kits[0];
     const maxKits = computeMaxBuildableKits(state.stock, activeKit, selectedWh);
+    const whRows = state.stock.filter((s) => s.warehouse === selectedWh);
 
-    const toolbar = el('div', { className: 'toolbar-bar' }, [
+    const toolbar = el('div', { className: 'toolbar-bar', 'data-webmcp-tool': 'multi_warehouse_bom_cockpit' }, [
       el('div', { className: 'btn-row' }, [
         el(
           'select',
@@ -82,6 +85,31 @@ export async function mount(container, ctx) {
         }),
       ]),
       el('div', { className: 'btn-row' }, [
+        iconBtn({
+          icon: 'docs',
+          label: t('pipeToDocs'),
+          className: 'btn sm',
+          onClick: () => {
+            const sourceList = alerts.length ? alerts : whRows;
+            const poRows = sourceList.map((item, idx) => ({
+              Doc_ID: `PO-${selectedWh}-${101 + idx}`,
+              Client_Or_Group: item.supplier || 'Primary Component Supplier',
+              Company_Or_Partner: `${item.warehouse} Warehouse Replenishment`,
+              Service_Or_Scope: `${item.sku} — ${item.name} (Reorder +${item.reorderQty || 40} units)`,
+              Date_Range: new Date().toISOString().slice(0, 10),
+              Total_Or_Payment: `USD ${((item.reorderQty || 40) * (item.unitCost || 25)).toFixed(2)}`,
+              Email: item.supplierEmail || 'orders@supplier.example',
+              Special_Notes: `On-hand: ${item.onHand} (Min threshold: ${item.minStock}). Generated via 1-Click In-RAM Pipeline.`,
+            }));
+            pushPipelinePayload({
+              targetPluginId: 'batch-docs',
+              sourcePluginId: 'bom-cockpit',
+              rows: poRows,
+              preset: 'b2b-quotes',
+            });
+            navigateToPlugin('batch-docs', { preset: 'b2b-quotes' });
+          },
+        }),
         fileUploadBtn({
           label: t('importXlsx'),
           accept: '.xlsx',
@@ -119,7 +147,6 @@ export async function mount(container, ctx) {
       el('div', { className: 'kpi-box' }, [el('div', { className: 'kpi-label', text: t('globalAlerts') }), el('div', { className: 'kpi-val', text: String(alerts.length) })]),
     ]);
 
-    const whRows = state.stock.filter((s) => s.warehouse === selectedWh);
     container.append(toolbar, kpiStrip, renderBomTables({ selectedWh, whRows, activeKit, ledger: state.ledger }));
   }
 

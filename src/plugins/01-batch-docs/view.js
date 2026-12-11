@@ -1,5 +1,6 @@
 import { iconEl } from '../../core/icons.js';
 import { pick, t } from '../../core/i18n.js';
+import { consumePipelinePayload } from '../../core/pipeline-bus.js';
 import { downloadBlob, el, fileUploadBtn, iconBtn, showToast } from '../../core/ui.js';
 import { buildStarterTemplateDocxBlob, generateBatchDocxZip } from './docx-engine.js';
 import { renderEditablePaperSheet } from './paper-preview.js';
@@ -8,11 +9,22 @@ import { exportRowsToXlsxBuffer, parseSpreadsheetBuffer } from './spreadsheet-io
 import { renderBatchDocsTier2 } from './tier2-panel.js';
 
 export async function mount(container, ctx) {
-  const initPreset = BATCH_PRESETS[ctx.session?.preset] ? ctx.session.preset : BATCH_PRESETS[ctx.params?.preset] ? ctx.params.preset : 'b2b-quotes';
+  const piped = consumePipelinePayload('batch-docs');
+  const initPreset =
+    piped?.preset && BATCH_PRESETS[piped.preset]
+      ? piped.preset
+      : BATCH_PRESETS[ctx.session?.preset]
+        ? ctx.session.preset
+        : BATCH_PRESETS[ctx.params?.preset]
+          ? ctx.params.preset
+          : 'b2b-quotes';
   let presetKey = initPreset;
-  let rows = Array.isArray(ctx.session?.data?.rows)
-    ? structuredClone(ctx.session.data.rows)
-    : structuredClone(BATCH_PRESETS[presetKey].rows);
+  let rows =
+    piped?.rows?.length
+      ? structuredClone(piped.rows)
+      : Array.isArray(ctx.session?.data?.rows)
+        ? structuredClone(ctx.session.data.rows)
+        : structuredClone(BATCH_PRESETS[presetKey].rows);
   let selectedIdx = 0;
   let customTemplateBuffer = null;
   let customTemplateName = '';
@@ -27,6 +39,11 @@ export async function mount(container, ctx) {
     await ctx.saveSessionData({ rows }, { preset: presetKey });
   }
 
+  if (piped?.rows?.length) {
+    await persist();
+    showToast(`${t('pipedToast')} (${piped.rows.length})`);
+  }
+
   function render() {
     container.innerHTML = '';
     if (ctx.mode === 'script') {
@@ -37,7 +54,7 @@ export async function mount(container, ctx) {
     const presetMeta = BATCH_PRESETS[presetKey];
     if (selectedIdx >= rows.length) selectedIdx = Math.max(0, rows.length - 1);
 
-    const toolbar = el('div', { className: 'toolbar-bar' }, [
+    const toolbar = el('div', { className: 'toolbar-bar', 'data-webmcp-tool': 'batch_docx_pdf_generator' }, [
       el('div', { className: 'seg-switch' }, Object.values(BATCH_PRESETS).map((p) =>
         el('button', {
           type: 'button',
