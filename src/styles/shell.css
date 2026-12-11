@@ -1,0 +1,208 @@
+.tm-app {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Column 1: TypingMind Slim Dark Icon Dock */
+.tm-icon-rail {
+  width: 64px;
+  background: var(--rail-bg);
+  color: var(--rail-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 6px;
+  gap: 6px;
+  flex-shrink: 0;
+  z-index: 50;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.tm-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  letter-spacing: -0.03em;
+}
+
+.tm-rail-btn {
+  width: 52px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--rail-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  transition: background 0.12s, color 0.12s;
+}
+
+.tm-rail-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.tm-rail-btn.active {
+  background: var(--rail-active-bg);
+  color: var(--rail-active-text);
+}
+
+.tm-rail-spacer {
+  margin-top: auto;
+}
+
+/* Column 2: TypingMind Folders & Saved Sessions Explorer */
+.tm-explorer {
+  width: 264px;
+  background: var(--explorer-bg);
+  border-right: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.tm-explorer.collapsed {
+  display: none;
+}
+
+.tm-explorer-top {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tm-explorer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.tm-explorer-foot {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+/* Column 3: Spacious Document Workspace */
+.tm-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+}
+
+.tm-topbar {
+  height: 54px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-surface);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.tm-stage {
+  padding: 22px 28px 56px;
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.tm-backdrop {
+  display: none;
+}
+
+.tm-mobile-only {
+  display: none;
+}
+
+/* iPad (768px - 1023px): Keep 64px Icon Dock, turn Folder Explorer into Slide-Over Drawer */
+@media (max-width: 1023px) {
+  .tm-explorer {
+    position: fixed;
+    left: 64px;
+    top: 0;
+    bottom: 0;
+    z-index: 60;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.18);
+  }
+  .tm-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 55;
+  }
+  .tm-stage {
+    padding: 18px 20px 48px;
+  }
+}
+
+/* iPhone / Mobile (< 768px): Fixed iOS Bottom Tab Bar + Full Slide-Over Folder Sheet */
+@media (max-width: 767px) {
+  .tm-icon-rail {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    flex-direction: row;
+    justify-content: space-around;
+    border-top: 1px solid #27272a;
+  }
+  .tm-logo,
+  .tm-rail-spacer,
+  .tm-desktop-rail-only {
+    display: none;
+  }
+  .tm-mobile-only {
+    display: flex;
+  }
+  .tm-rail-btn {
+    flex: 1;
+    width: auto;
+    padding: 6px 2px;
+  }
+  .tm-explorer {
+    left: 0;
+    width: min(86vw, 310px);
+    bottom: 58px;
+    height: auto;
+  }
+  .tm-topbar {
+    padding: 0 12px;
+  }
+  .tm-stage {
+    padding: 14px 12px 84px;
+  }
+}

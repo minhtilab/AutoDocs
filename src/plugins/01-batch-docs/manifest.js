@@ -1,18 +1,20 @@
 export default {
   id: 'batch-docs',
   order: 10,
+  icon: 'docs',
+  shortLabel: { en: 'Docs', vi: 'Văn bản' },
   category: 'documents',
   badge: {
-    en: 'Excel/Sheets → .DOCX ZIP + PDF + Gmail',
-    vi: 'Excel/Sheets → .DOCX ZIP + PDF + Gmail',
+    en: 'Excel/Sheets to .DOCX ZIP + PDF + Gmail',
+    vi: 'Excel/Sheets ra .DOCX ZIP + PDF + Gmail',
   },
   title: {
-    en: 'Batch Quote, Contract & Tour Voucher Engine',
-    vi: 'Trạm Trộn Báo Giá, Hợp Đồng & Voucher Tour Hàng Loạt',
+    en: 'Batch Quote, Contract & Tour Voucher Studio',
+    vi: 'Bàn Trộn Báo Giá, Hợp Đồng & Voucher Tour Hàng Loạt',
   },
   subtitle: {
-    en: 'Merge .xlsx/.csv into Word .docx ZIP, printable PDF & Gmail drafts 100% in RAM',
-    vi: 'Trộn bảng Excel/CSV ra hàng loạt Word .docx (.zip), in PDF sạch & tạo nháp Gmail',
+    en: 'Edit inline, preview live on A4 paper, and export Word .docx ZIP or printable PDF 100% locally',
+    vi: 'Sửa trực tiếp từng ô, xem trước trang giấy A4 thật và xuất hàng loạt Word .docx (.zip) hoặc PDF',
   },
   presets: ['b2b-quotes', 'tour-dmc'],
   loadView: () => import('./view.js'),

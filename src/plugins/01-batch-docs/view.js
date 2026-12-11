@@ -1,15 +1,21 @@
+import { iconEl } from '../../core/icons.js';
 import { pick, t } from '../../core/i18n.js';
-import { buildGmailComposeUrl, downloadBlob, el, showToast } from '../../core/ui.js';
+import { downloadBlob, el, iconBtn, showToast } from '../../core/ui.js';
 import { buildStarterTemplateDocxBlob, generateBatchDocxZip, printCleanPdfForRow } from './docx-engine.js';
 import manifest from './manifest.js';
+import { renderLivePaperPreview } from './paper-preview.js';
 import { BATCH_PRESETS } from './presets.js';
 import { exportRowsToXlsxBuffer, parseSpreadsheetBuffer } from './spreadsheet-io.js';
 import { renderBatchDocsTier2 } from './tier2-panel.js';
 
 export async function mount(container, ctx) {
   let activeTier = 'tier1';
-  let presetKey = BATCH_PRESETS[ctx.params?.preset] ? ctx.params.preset : 'b2b-quotes';
-  let rows = structuredClone(BATCH_PRESETS[presetKey].rows);
+  const initPreset = BATCH_PRESETS[ctx.session?.preset] ? ctx.session.preset : BATCH_PRESETS[ctx.params?.preset] ? ctx.params.preset : 'b2b-quotes';
+  let presetKey = initPreset;
+  let rows = Array.isArray(ctx.session?.data?.rows)
+    ? structuredClone(ctx.session.data.rows)
+    : structuredClone(BATCH_PRESETS[presetKey].rows);
+  let selectedIdx = 0;
   let customTemplateBuffer = null;
   let customTemplateName = '';
   const bpCfg = {
@@ -19,9 +25,14 @@ export async function mount(container, ctx) {
     createCalendarPin: true,
   };
 
+  async function persist() {
+    await ctx.saveSessionData({ rows }, { preset: presetKey });
+  }
+
   function render() {
     container.innerHTML = '';
     const presetMeta = BATCH_PRESETS[presetKey];
+    if (selectedIdx >= rows.length) selectedIdx = 0;
 
     const header = el('div', { className: 'plugin-header' }, [
       el('div', {}, [
@@ -32,13 +43,10 @@ export async function mount(container, ctx) {
       el('div', { className: 'btn-row' }, [
         ...Object.values(BATCH_PRESETS).map((p) =>
           el('button', {
-            className: `btn ${presetKey === p.id ? 'emerald' : ''}`,
-            text: `⚡ ${pick(p.label)}`,
-            onClick: () => {
-              presetKey = p.id;
-              rows = structuredClone(BATCH_PRESETS[presetKey].rows);
-              ctx.setPresetParam(presetKey);
-            },
+            type: 'button',
+            className: `btn sm ${presetKey === p.id ? 'primary' : ''}`,
+            text: pick(p.label),
+            onClick: () => ctx.setPresetParam(p.id),
           })
         ),
       ]),
@@ -46,15 +54,15 @@ export async function mount(container, ctx) {
 
     const tabs = el('div', { className: 'tier-tabs' }, [
       el('button', {
+        type: 'button',
         className: `tier-tab ${activeTier === 'tier1' ? 'active' : ''}`,
-        text: t('tier1Tab'),
         onClick: () => { activeTier = 'tier1'; render(); },
-      }),
+      }, [iconEl('docs', 14), el('span', { text: t('tier1Tab') })]),
       el('button', {
+        type: 'button',
         className: `tier-tab ${activeTier === 'tier2' ? 'active' : ''}`,
-        text: t('tier2Tab'),
         onClick: () => { activeTier = 'tier2'; render(); },
-      }),
+      }, [iconEl('code', 14), el('span', { text: t('tier2Tab') })]),
     ]);
 
     container.append(header, tabs);
@@ -64,10 +72,10 @@ export async function mount(container, ctx) {
       return;
     }
 
-    const controlsCard = el('div', { className: 'card' }, [
+    const toolbarCard = el('div', { className: 'card' }, [
       el('div', { className: 'grid-2' }, [
         el('div', { className: 'field' }, [
-          el('label', { text: '1. Upload Excel (.xlsx) or CSV Data (or test active preset below)' }),
+          el('label', { text: 'Import Spreadsheet (.xlsx or .csv) — Auto-saves to Current Folder Session' }),
           el('input', {
             type: 'file',
             accept: '.xlsx,.csv',
@@ -78,7 +86,9 @@ export async function mount(container, ctx) {
               const parsed = await parseSpreadsheetBuffer(await f.arrayBuffer(), f.name);
               if (parsed.length) {
                 rows = parsed;
-                showToast(`Loaded ${parsed.length} rows locally in RAM!`);
+                selectedIdx = 0;
+                await persist();
+                showToast(`Imported ${parsed.length} records into current session.`);
                 render();
               }
             },
@@ -87,8 +97,8 @@ export async function mount(container, ctx) {
         el('div', { className: 'field' }, [
           el('label', {
             text: customTemplateName
-              ? `2. Active Word Template: ${customTemplateName} ({Tag} mode)`
-              : '2. Optional Custom .DOCX Template (uses built-in Word layout if empty)',
+              ? `Custom Word Template Active: ${customTemplateName}`
+              : 'Optional Custom .DOCX Template (uses clean built-in layout if empty)',
           }),
           el('input', {
             type: 'file',
@@ -99,70 +109,91 @@ export async function mount(container, ctx) {
               if (!f) return;
               customTemplateBuffer = await f.arrayBuffer();
               customTemplateName = f.name;
-              showToast(`Custom Word template "${f.name}" loaded in RAM!`);
+              showToast(`Loaded template "${f.name}" in local memory.`);
               render();
             },
           }),
         ]),
       ]),
-      el('div', { className: 'btn-row', style: 'margin-top:8px;' }, [
-        el('button', {
+      el('div', { className: 'btn-row', style: 'margin-top:6px;' }, [
+        iconBtn({
+          icon: 'download',
+          label: `Export All (${rows.length} .DOCX in .ZIP)`,
           className: 'btn primary',
-          text: `📦 Generate & Download All (${rows.length} .DOCX in .ZIP)`,
           onClick: async () => {
             const zipBlob = await generateBatchDocxZip({ rows, customTemplateBuffer, meta: presetMeta });
             downloadBlob(zipBlob, `MinhTiLab_${presetKey}_${rows.length}_Docs.zip`);
-            showToast(`Generated ${rows.length} Word .docx files in .zip (0 bytes sent to server)!`);
+            showToast(`Exported ${rows.length} Word documents in .zip!`);
           },
         }),
-        el('button', {
+        iconBtn({
+          icon: 'plus',
+          label: 'Add Record Row',
           className: 'btn',
-          text: '⬇ Sample .XLSX Data',
           onClick: async () => {
-            const buf = await exportRowsToXlsxBuffer(rows, 'AutoDocs_Data');
-            downloadBlob(new Blob([buf]), `${presetKey}_sample.xlsx`);
+            const blank = {};
+            Object.keys(rows[0] || { Doc_ID: '', Client_Name: '', Company: '', Total_Amount: '' }).forEach((k) => { blank[k] = ''; });
+            blank.Doc_ID = `NEW-${rows.length + 1}`;
+            rows.push(blank);
+            selectedIdx = rows.length - 1;
+            await persist();
+            render();
           },
         }),
-        el('button', {
+        iconBtn({
+          icon: 'download',
+          label: 'Sample .XLSX',
           className: 'btn',
-          text: '⬇ Starter Word .DOCX Template',
-          onClick: async () => {
-            downloadBlob(await buildStarterTemplateDocxBlob(), 'MinhTiLab_Starter_Template.docx');
-          },
+          onClick: async () => downloadBlob(new Blob([await exportRowsToXlsxBuffer(rows, 'AutoDocs')]), `${presetKey}.xlsx`),
+        }),
+        iconBtn({
+          icon: 'docs',
+          label: 'Starter .DOCX Template',
+          className: 'btn',
+          onClick: async () => downloadBlob(await buildStarterTemplateDocxBlob(), 'MinhTiLab_Template.docx'),
         }),
       ]),
     ]);
 
     const cols = rows.length ? Object.keys(rows[0]).slice(0, 6) : [];
     const tableCard = el('div', { className: 'card' }, [
-      el('div', { style: 'font-weight:700;margin-bottom:10px;', text: `Live Batch Queue (${rows.length} Documents in Browser RAM)` }),
+      el('div', { style: 'font-weight:600;margin-bottom:10px;font-size:13.5px;', text: 'Click any cell to edit inline • Select a row to preview live below' }),
       el('div', { className: 'table-wrap' }, [
-        el('table', { className: 'data-table' }, [
+        el('table', { className: 'data-table responsive-cards' }, [
           el('thead', {}, [
-            el('tr', {}, [...cols.map((c) => el('th', { text: c.replace(/_/g, ' ') })), el('th', { text: 'Instant Actions (PDF / Gmail)' })]),
+            el('tr', {}, [...cols.map((c) => el('th', { text: c.replace(/_/g, ' ') })), el('th', { text: 'Preview / PDF' })]),
           ]),
-          el('tbody', {}, rows.map((r) =>
-            el('tr', {}, [
-              ...cols.map((c) => el('td', { text: r[c] || '—' })),
-              el('td', {}, [
-                el('div', { className: 'btn-row' }, [
-                  el('button', {
-                    className: 'btn',
-                    style: 'padding:4px 9px;font-size:11.5px;',
-                    text: '🖨 Print / Save PDF',
-                    onClick: () => printCleanPdfForRow(r, presetMeta),
+          el('tbody', {}, rows.map((r, idx) =>
+            el('tr', { style: idx === selectedIdx ? 'background:var(--bg-active);' : '' }, [
+              ...cols.map((c) =>
+                el('td', { 'data-label': c.replace(/_/g, ' ') }, [
+                  el('input', {
+                    className: 'cell-edit',
+                    value: r[c] ?? '',
+                    onFocus: () => { selectedIdx = idx; },
+                    onChange: async (e) => {
+                      rows[idx][c] = e.target.value;
+                      await persist();
+                      render();
+                    },
                   }),
-                  el('a', {
-                    className: 'btn emerald',
-                    style: 'padding:4px 9px;font-size:11.5px;',
-                    href: buildGmailComposeUrl({
-                      to: r.Email || '',
-                      subject: `[${r.Doc_ID || 'Doc'}] ${r.Company || r.Client_Name || ''}`,
-                      body: `Dear ${r.Client_Name || 'Partner'},\n\nPlease review ${r.Doc_ID || ''} (${r.Service_Scope || ''}).\nTotal / Status: ${r.Total_Amount || ''}\nDate: ${r.Valid_Until || ''}\n\nBest regards,`,
-                    }),
-                    target: '_blank',
-                    rel: 'noopener',
-                    text: '✉ Open Gmail Draft',
+                ])
+              ),
+              el('td', { 'data-label': 'Actions' }, [
+                el('div', { className: 'btn-row' }, [
+                  iconBtn({
+                    icon: 'eye',
+                    label: 'Preview',
+                    className: `btn sm ${idx === selectedIdx ? 'primary' : ''}`,
+                    size: 13,
+                    onClick: () => { selectedIdx = idx; render(); },
+                  }),
+                  iconBtn({
+                    icon: 'printer',
+                    className: 'btn sm',
+                    size: 13,
+                    title: 'Print / Save PDF',
+                    onClick: () => printCleanPdfForRow(r, presetMeta),
                   }),
                 ]),
               ]),
@@ -172,7 +203,7 @@ export async function mount(container, ctx) {
       ]),
     ]);
 
-    container.append(controlsCard, tableCard);
+    container.append(toolbarCard, tableCard, renderLivePaperPreview(rows[selectedIdx], presetMeta));
   }
 
   render();

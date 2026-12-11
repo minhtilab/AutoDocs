@@ -1,7 +1,8 @@
 import './styles/tokens.css';
-import './styles/layout.css';
+import './styles/shell.css';
 import './styles/components.css';
-import './styles/tables-code.css';
+import './styles/workspace.css';
+import './styles/tables.css';
 import { createStudioShell } from './core/shell.js';
 
 const root = document.getElementById('app');

@@ -1,5 +1,6 @@
+import { iconEl } from '../../core/icons.js';
 import { pick, t } from '../../core/i18n.js';
-import { downloadBlob, el, renderBlueprintBox, showToast } from '../../core/ui.js';
+import { downloadBlob, el, iconBtn, renderBlueprintBox, showToast } from '../../core/ui.js';
 import { buildBomSheetsAppsScript } from './blueprint.js';
 import { computeMaxBuildableKits, fulfillKitSale, getLowStockAlerts, receiveRestockForLowItems } from './engine.js';
 import manifest from './manifest.js';
@@ -7,15 +8,22 @@ import { WAREHOUSES } from './presets.js';
 import { exportWarehouseXlsxBuffer, importWarehouseXlsxBuffer, loadWarehouseState, resetWarehouseState, saveWarehouseState } from './store.js';
 import { renderBomTables } from './tables.js';
 
-export async function mount(container) {
+export async function mount(container, ctx) {
   let activeTier = 'tier1';
   let selectedWh = 'UK-MAN';
   let selectedKitId = 'KIT-PRO-RACK';
-  let state = await loadWarehouseState();
+  let state = ctx.session?.data?.stock ? structuredClone(ctx.session.data) : await loadWarehouseState();
+
+  async function persistState(next) {
+    state = next;
+    await saveWarehouseState(state);
+    await ctx.saveSessionData(state);
+  }
 
   function render() {
     container.innerHTML = '';
     const alerts = getLowStockAlerts(state.stock, 'ALL');
+    const whAlerts = getLowStockAlerts(state.stock, selectedWh);
     const activeKit = state.kits.find((k) => k.kitId === selectedKitId) || state.kits[0];
     const maxKits = computeMaxBuildableKits(state.stock, activeKit, selectedWh);
 
@@ -26,21 +34,23 @@ export async function mount(container) {
         el('p', { text: pick(manifest.subtitle) }),
       ]),
       el('div', { className: 'btn-row' }, [
-        el('button', {
-          className: 'btn',
-          text: '⬇ Export 1-File .XLSX Backup',
+        iconBtn({
+          icon: 'download',
+          label: 'Export .XLSX Snapshot',
+          className: 'btn sm',
           onClick: async () => {
             const buf = await exportWarehouseXlsxBuffer(state);
-            downloadBlob(new Blob([buf]), 'MinhTiLab_3Warehouse_BOM_Snapshot.xlsx');
-            showToast('Exported complete 3-warehouse inventory & ledger to .xlsx!');
+            downloadBlob(new Blob([buf]), 'MinhTiLab_BOM_Warehouse_Snapshot.xlsx');
+            showToast('Exported 3-warehouse snapshot (.xlsx).');
           },
         }),
-        el('button', {
-          className: 'btn',
-          text: '↺ Reset Demo Stock',
+        iconBtn({
+          icon: 'refresh',
+          label: 'Reset Stock',
+          className: 'btn sm',
           onClick: async () => {
-            state = await resetWarehouseState();
-            showToast('Reset UK / US-CA / US-NJ demo stock in IndexedDB.');
+            await persistState(await resetWarehouseState());
+            showToast('Reset UK / US-CA / US-NJ demo stock.');
             render();
           },
         }),
@@ -49,15 +59,15 @@ export async function mount(container) {
 
     const tabs = el('div', { className: 'tier-tabs' }, [
       el('button', {
+        type: 'button',
         className: `tier-tab ${activeTier === 'tier1' ? 'active' : ''}`,
-        text: t('tier1Tab'),
         onClick: () => { activeTier = 'tier1'; render(); },
-      }),
+      }, [iconEl('boxes', 14), el('span', { text: t('tier1Tab') })]),
       el('button', {
+        type: 'button',
         className: `tier-tab ${activeTier === 'tier2' ? 'active' : ''}`,
-        text: t('tier2Tab'),
         onClick: () => { activeTier = 'tier2'; render(); },
-      }),
+      }, [iconEl('code', 14), el('span', { text: t('tier2Tab') })]),
     ]);
 
     container.append(header, tabs);
@@ -69,12 +79,12 @@ export async function mount(container) {
           code: buildBomSheetsAppsScript({}),
           instructions: [
             {
-              en: 'Create 3 tabs in Google Sheets: Stock_Levels, Kit_BOM, and Stock_Ledger (or export our .XLSX above and open in Google Sheets).',
-              vi: 'Tạo 3 tab trong Google Sheets: Stock_Levels, Kit_BOM và Stock_Ledger (hoặc xuất file .XLSX ở Tầng 1 rồi tải lên Google Sheets).',
+              en: 'Export our .XLSX above -> Open in Google Sheets (creates Stock_Levels & Stock_Ledger tabs).',
+              vi: 'Xuất file .XLSX ở trên -> Mở bằng Google Sheets (có sẵn tab Stock_Levels & Stock_Ledger).',
             },
             {
-              en: 'Paste into Extensions -> Apps Script. Uses LockService so UK, CA & NJ staff never overwrite stock counts simultaneously.',
-              vi: 'Dán vào Extensions -> Apps Script. Đã tích hợp LockService chống ghi đè khi nhân viên 3 kho xuất hàng cùng lúc + tự soạn Gmail PO.',
+              en: 'Paste into Extensions -> Apps Script. Uses LockService to prevent multi-staff stock collisions + drafts Gmail POs.',
+              vi: 'Dán vào Extensions -> Apps Script. Tích hợp LockService chống xung đột khi nhiều nhân viên xuất kho cùng lúc.',
             },
           ],
         })
@@ -82,10 +92,17 @@ export async function mount(container) {
       return;
     }
 
+    const kpiStrip = el('div', { className: 'kpi-strip' }, [
+      el('div', { className: 'kpi-box' }, [el('div', { className: 'kpi-label', text: 'Active Hub' }), el('div', { className: 'kpi-val', text: selectedWh })]),
+      el('div', { className: 'kpi-box' }, [el('div', { className: 'kpi-label', text: 'Buildable Kits Here' }), el('div', { className: 'kpi-val', text: String(maxKits) })]),
+      el('div', { className: 'kpi-box' }, [el('div', { className: 'kpi-label', text: 'Hub Low-Stock SKUs' }), el('div', { className: 'kpi-val', text: String(whAlerts.length) })]),
+      el('div', { className: 'kpi-box' }, [el('div', { className: 'kpi-label', text: 'Global PO Alerts' }), el('div', { className: 'kpi-val', text: String(alerts.length) })]),
+    ]);
+
     const actionCard = el('div', { className: 'card' }, [
       el('div', { className: 'grid-3' }, [
         el('div', { className: 'field' }, [
-          el('label', { text: '1. Select Fulfillment Warehouse' }),
+          el('label', { text: 'Fulfillment Warehouse' }),
           el(
             'select',
             { className: 'select', onChange: (e) => { selectedWh = e.target.value; render(); } },
@@ -93,7 +110,7 @@ export async function mount(container) {
           ),
         ]),
         el('div', { className: 'field' }, [
-          el('label', { text: `2. Kit BOM Recipe (Max Buildable Here: ${maxKits})` }),
+          el('label', { text: 'Kit BOM Recipe' }),
           el(
             'select',
             { className: 'select', onChange: (e) => { selectedKitId = e.target.value; render(); } },
@@ -101,7 +118,7 @@ export async function mount(container) {
           ),
         ]),
         el('div', { className: 'field' }, [
-          el('label', { text: '3. Restore Warehouse From .XLSX File' }),
+          el('label', { text: 'Restore From .XLSX Snapshot' }),
           el('input', {
             type: 'file',
             accept: '.xlsx',
@@ -109,34 +126,34 @@ export async function mount(container) {
             onChange: async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
-              state = await importWarehouseXlsxBuffer(await f.arrayBuffer(), state);
-              showToast('Warehouse snapshot restored into browser IndexedDB!');
+              await persistState(await importWarehouseXlsxBuffer(await f.arrayBuffer(), state));
+              showToast('Warehouse snapshot restored to active session.');
               render();
             },
           }),
         ]),
       ]),
-      el('div', { className: 'btn-row', style: 'margin-top:6px;' }, [
-        el('button', {
+      el('div', { className: 'btn-row', style: 'margin-top:4px;' }, [
+        iconBtn({
+          icon: 'play',
+          label: `Fulfill 1 Kit Order in ${selectedWh} (-${activeKit.components.length} Child SKUs)`,
           className: 'btn primary',
-          text: `⚡ Sell 1 Kit in ${selectedWh} (Auto-Deduct ${activeKit.components.length} Child SKUs)`,
           onClick: async () => {
             const res = fulfillKitSale(state, { warehouse: selectedWh, kitId: activeKit.kitId, qty: 1 });
             if (!res.ok) return showToast(res.error);
-            state = res.state;
-            await saveWarehouseState(state);
-            showToast(`Deducted ${activeKit.components.length} child SKUs in ${selectedWh} & logged to Stock Ledger!`);
+            await persistState(res.state);
+            showToast(`Deducted ${activeKit.components.length} child SKUs in ${selectedWh}.`);
             render();
           },
         }),
-        el('button', {
-          className: 'btn emerald',
-          text: `📥 Receive PO Restock for Low SKUs (${alerts.length} Global Alerts)`,
+        iconBtn({
+          icon: 'upload',
+          label: `Receive PO Restock in ${selectedWh}`,
+          className: 'btn',
           onClick: async () => {
             const res = receiveRestockForLowItems(state, selectedWh);
-            state = res.state;
-            await saveWarehouseState(state);
-            showToast(res.count ? `Restocked ${res.count} low SKUs in ${selectedWh}!` : `No low-stock SKUs in ${selectedWh}.`);
+            await persistState(res.state);
+            showToast(res.count ? `Restocked ${res.count} low SKUs in ${selectedWh}.` : `No low SKUs in ${selectedWh}.`);
             render();
           },
         }),
@@ -144,7 +161,7 @@ export async function mount(container) {
     ]);
 
     const whRows = state.stock.filter((s) => s.warehouse === selectedWh);
-    container.append(actionCard, renderBomTables({ selectedWh, whRows, activeKit, ledger: state.ledger }));
+    container.append(kpiStrip, actionCard, renderBomTables({ selectedWh, whRows, activeKit, ledger: state.ledger }));
   }
 
   render();

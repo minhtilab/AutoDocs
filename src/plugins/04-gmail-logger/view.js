@@ -1,5 +1,6 @@
+import { iconEl } from '../../core/icons.js';
 import { pick, t } from '../../core/i18n.js';
-import { el, renderBlueprintBox, showToast } from '../../core/ui.js';
+import { el, iconBtn, renderBlueprintBox, showToast } from '../../core/ui.js';
 import { buildGmailLoggerAppsScript } from './blueprint.js';
 import manifest from './manifest.js';
 import { GMAIL_PRESETS } from './presets.js';
@@ -7,9 +8,14 @@ import { simulateEmailExtraction } from './simulator.js';
 
 export async function mount(container, ctx) {
   let activeTier = 'tier1';
-  let presetKey = GMAIL_PRESETS[ctx.params?.preset] ? ctx.params.preset : 'ap-invoices';
-  let cfg = structuredClone(GMAIL_PRESETS[presetKey]);
+  const initPreset = GMAIL_PRESETS[ctx.session?.preset] ? ctx.session.preset : GMAIL_PRESETS[ctx.params?.preset] ? ctx.params.preset : 'ap-invoices';
+  let presetKey = initPreset;
+  let cfg = ctx.session?.data?.gmailQuery ? structuredClone(ctx.session.data) : structuredClone(GMAIL_PRESETS[presetKey]);
   let testDedupe = false;
+
+  async function persist() {
+    await ctx.saveSessionData(cfg, { preset: presetKey });
+  }
 
   function render() {
     container.innerHTML = '';
@@ -25,14 +31,10 @@ export async function mount(container, ctx) {
       el('div', { className: 'btn-row' }, [
         ...Object.values(GMAIL_PRESETS).map((p) =>
           el('button', {
-            className: `btn ${presetKey === p.id ? 'emerald' : ''}`,
-            text: `⚡ ${pick(p.label)}`,
-            onClick: () => {
-              presetKey = p.id;
-              cfg = structuredClone(GMAIL_PRESETS[presetKey]);
-              testDedupe = false;
-              ctx.setPresetParam(presetKey);
-            },
+            type: 'button',
+            className: `btn sm ${presetKey === p.id ? 'primary' : ''}`,
+            text: pick(p.label),
+            onClick: () => ctx.setPresetParam(p.id),
           })
         ),
       ]),
@@ -40,94 +42,20 @@ export async function mount(container, ctx) {
 
     const tabs = el('div', { className: 'tier-tabs' }, [
       el('button', {
+        type: 'button',
         className: `tier-tab ${activeTier === 'tier1' ? 'active' : ''}`,
-        text: t('tier1Tab'),
         onClick: () => { activeTier = 'tier1'; render(); },
-      }),
+      }, [iconEl('mail', 14), el('span', { text: t('tier1Tab') })]),
       el('button', {
+        type: 'button',
         className: `tier-tab ${activeTier === 'tier2' ? 'active' : ''}`,
-        text: t('tier2Tab'),
         onClick: () => { activeTier = 'tier2'; render(); },
-      }),
+      }, [iconEl('code', 14), el('span', { text: t('tier2Tab') })]),
     ]);
 
     container.append(header, tabs);
 
-    if (activeTier === 'tier1') {
-      const ruleCard = el('div', { className: 'card' }, [
-        el('div', { className: 'grid-2' }, [
-          el('div', { className: 'field' }, [
-            el('label', { text: '1. Gmail Search Filter Query (Polled Every 5 Mins)' }),
-            el('input', {
-              className: 'input',
-              value: cfg.gmailQuery,
-              onInput: (e) => { cfg.gmailQuery = e.target.value; },
-            }),
-          ]),
-          el('div', { className: 'field' }, [
-            el('label', { text: '2. Test Raw Incoming Email Body (Edit Locally in RAM to Test Extraction)' }),
-            el('textarea', {
-              className: 'textarea',
-              onInput: (e) => {
-                cfg.sampleEmails[0].body = e.target.value;
-                render();
-              },
-            }, cfg.sampleEmails[0]?.body || ''),
-          ]),
-        ]),
-        el('div', { className: 'btn-row' }, [
-          el('button', {
-            className: 'btn primary',
-            text: testDedupe ? '✓ Message-ID Dedupe Active (Row #1 Skipped)' : '🛡 Simulate Re-Polling Same Inbox (Test Message-ID Dedupe)',
-            onClick: () => {
-              testDedupe = !testDedupe;
-              showToast(testDedupe ? 'Simulated 2nd poll: already-logged Message_ID skipped cleanly!' : 'Reset Message_ID ledger.');
-              render();
-            },
-          }),
-          el('button', {
-            className: 'btn emerald',
-            text: '🔗 Generate Quota-Safe Apps Script (.GS) →',
-            onClick: () => { activeTier = 'tier2'; render(); },
-          }),
-        ]),
-      ]);
-
-      const previewCard = el('div', { className: 'card' }, [
-        el('div', { style: 'font-weight:700;margin-bottom:10px;', text: 'Dry-Run Output: Google Sheets Ledger + Drive YYYY/MM Path + Calendar Pin' }),
-        el('div', { className: 'table-wrap' }, [
-          el('table', { className: 'data-table' }, [
-            el('thead', {}, [
-              el('tr', {}, [
-                el('th', { text: 'Msg ID' }),
-                el('th', { text: 'Ref Code' }),
-                el('th', { text: 'Amount' }),
-                el('th', { text: 'Calendar Date' }),
-                el('th', { text: 'Drive Archive Path' }),
-                el('th', { text: 'Pipeline Result' }),
-              ]),
-            ]),
-            el('tbody', {}, extracted.map((row) =>
-              el('tr', {}, [
-                el('td', { style: 'font-family:var(--font-mono);', text: row.msgId }),
-                el('td', { style: 'font-weight:700;', text: row.refCode }),
-                el('td', { text: row.extractedAmount }),
-                el('td', { text: row.targetDate }),
-                el('td', { style: 'font-family:var(--font-mono);', text: row.driveArchivePath }),
-                el('td', {}, [
-                  el('span', {
-                    className: `badge ${row.status.startsWith('SKIPPED') ? 'amber' : 'emerald'}`,
-                    text: row.status,
-                  }),
-                ]),
-              ])
-            )),
-          ]),
-        ]),
-      ]);
-
-      container.append(ruleCard, previewCard);
-    } else {
+    if (activeTier === 'tier2') {
       const folderInputCard = el('div', { className: 'card' }, [
         el('div', { className: 'grid-2' }, [
           el('div', { className: 'field' }, [
@@ -135,7 +63,7 @@ export async function mount(container, ctx) {
             el('input', {
               className: 'input',
               value: cfg.driveFolderId,
-              onInput: (e) => { cfg.driveFolderId = e.target.value; refreshBp(); },
+              onChange: async (e) => { cfg.driveFolderId = e.target.value; await persist(); render(); },
             }),
           ]),
           el('div', { className: 'field' }, [
@@ -143,35 +71,104 @@ export async function mount(container, ctx) {
             el('input', {
               className: 'input',
               value: cfg.processedLabel,
-              onInput: (e) => { cfg.processedLabel = e.target.value; refreshBp(); },
+              onChange: async (e) => { cfg.processedLabel = e.target.value; await persist(); render(); },
             }),
           ]),
         ]),
       ]);
-
-      const bpWrap = el('div');
-      function refreshBp() {
-        bpWrap.innerHTML = '';
-        bpWrap.appendChild(
-          renderBlueprintBox({
-            filename: 'Gmail_To_Drive_Sheets_Calendar_Poller.gs',
-            code: buildGmailLoggerAppsScript(cfg),
-            instructions: [
-              {
-                en: 'Create a Gmail Filter moving matching incoming emails into label "To-Process", then paste this script into your tracking Google Sheet.',
-                vi: 'Tạo Bộ lọc trong Gmail tự gắn nhãn "To-Process" cho email cần theo dõi, rồi dán mã này vào Google Sheet quản lý.',
-              },
-              {
-                en: 'Run install5MinGmailPoller() once -> polls every 5 mins, skips duplicate Message_IDs, files PDFs into YYYY-MM Drive folders, and pins Calendar dates.',
-                vi: 'Chạy hàm install5MinGmailPoller() 1 lần -> tự quét 5 phút/lần, chống ghi trùng Message_ID, lưu file đính kèm theo Năm-Tháng trên Drive và ghim lịch Calendar.',
-              },
-            ],
-          })
-        );
-      }
-      refreshBp();
-      container.append(folderInputCard, bpWrap);
+      container.append(
+        folderInputCard,
+        renderBlueprintBox({
+          filename: 'Gmail_To_Drive_Sheets_Calendar_Poller.gs',
+          code: buildGmailLoggerAppsScript(cfg),
+          instructions: [
+            {
+              en: 'Create a Gmail Filter applying label "To-Process" to matching emails, then paste this script into your Google Sheet.',
+              vi: 'Tạo Bộ lọc Gmail tự gắn nhãn "To-Process" cho email cần bắt, rồi dán mã này vào Google Sheet.',
+            },
+            {
+              en: 'Run install5MinGmailPoller() once -> polls every 5 mins, skips duplicate Message_IDs, archives PDFs to Drive, and pins Calendar.',
+              vi: 'Chạy hàm install5MinGmailPoller() 1 lần -> quét 5 phút/lần, chống ghi trùng Message_ID, lưu PDF theo Năm-Tháng và ghim Calendar.',
+            },
+          ],
+        })
+      );
+      return;
     }
+
+    const ruleCard = el('div', { className: 'card' }, [
+      el('div', { className: 'grid-2' }, [
+        el('div', { className: 'field' }, [
+          el('label', { text: 'Gmail Search Filter Query (Saved to Current Session)' }),
+          el('input', {
+            className: 'input',
+            value: cfg.gmailQuery,
+            onChange: async (e) => { cfg.gmailQuery = e.target.value; await persist(); },
+          }),
+        ]),
+        el('div', { className: 'field' }, [
+          el('label', { text: 'Test Incoming Email Body (Edit Locally to Preview Extraction)' }),
+          el('textarea', {
+            className: 'textarea',
+            onChange: async (e) => {
+              cfg.sampleEmails[0].body = e.target.value;
+              await persist();
+              render();
+            },
+          }, cfg.sampleEmails[0]?.body || ''),
+        ]),
+      ]),
+      el('div', { className: 'btn-row' }, [
+        iconBtn({
+          icon: 'shield',
+          label: testDedupe ? 'Message-ID Dedupe Active (Row #1 Skipped)' : 'Test Re-Polling Inbox (Verify Message-ID Dedupe)',
+          className: 'btn primary',
+          onClick: () => {
+            testDedupe = !testDedupe;
+            showToast(testDedupe ? '2nd poll simulated: duplicate Message_ID skipped.' : 'Reset Message_ID ledger.');
+            render();
+          },
+        }),
+        iconBtn({
+          icon: 'code',
+          label: 'Generate Quota-Safe Apps Script (.gs)',
+          className: 'btn',
+          onClick: () => { activeTier = 'tier2'; render(); },
+        }),
+      ]),
+    ]);
+
+    const previewCard = el('div', { className: 'card' }, [
+      el('div', { style: 'font-weight:600;margin-bottom:10px;font-size:13.5px;', text: 'Extracted Output -> Google Sheets Row + Drive Path + Calendar Event' }),
+      el('div', { className: 'table-wrap' }, [
+        el('table', { className: 'data-table responsive-cards' }, [
+          el('thead', {}, [
+            el('tr', {}, [
+              el('th', { text: 'Msg ID' }),
+              el('th', { text: 'Reference' }),
+              el('th', { text: 'Amount' }),
+              el('th', { text: 'Calendar Date' }),
+              el('th', { text: 'Drive Archive Path' }),
+              el('th', { text: 'Status' }),
+            ]),
+          ]),
+          el('tbody', {}, extracted.map((row) =>
+            el('tr', {}, [
+              el('td', { 'data-label': 'Msg ID', style: 'font-family:var(--font-mono);', text: row.msgId }),
+              el('td', { 'data-label': 'Reference', style: 'font-weight:600;', text: row.refCode }),
+              el('td', { 'data-label': 'Amount', text: row.extractedAmount }),
+              el('td', { 'data-label': 'Calendar Date', text: row.targetDate }),
+              el('td', { 'data-label': 'Drive Path', style: 'font-family:var(--font-mono);', text: row.driveArchivePath }),
+              el('td', { 'data-label': 'Status' }, [
+                el('span', { className: `badge ${row.status.startsWith('SKIPPED') ? 'amber' : 'ok'}`, text: row.status }),
+              ]),
+            ])
+          )),
+        ]),
+      ]),
+    ]);
+
+    container.append(ruleCard, previewCard);
   }
 
   render();
