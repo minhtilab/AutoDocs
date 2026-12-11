@@ -4,30 +4,30 @@
   --rail-active-bg: #2563eb;
   --rail-active-text: #ffffff;
 
-  --explorer-bg: #f8fafc;
-  --bg-canvas: #f4f5f7;
+  --explorer-bg: #fafafa;
+  --bg-canvas: #f4f4f5;
   --bg-surface: #ffffff;
   --bg-subtle: #f8fafc;
   --bg-hover: #f1f5f9;
   --bg-active: #eff6ff;
 
-  --border-hairline: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border-hairline: #e4e4e7;
+  --border-strong: #d4d4d8;
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text-primary: #09090b;
+  --text-secondary: #3f3f46;
+  --text-muted: #71717a;
 
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-fg: #ffffff;
 
   --ok-bg: #dcfce7;
-  --ok-fg: #166534;
+  --ok-fg: #15803d;
   --warn-bg: #fef3c7;
-  --warn-fg: #92400e;
+  --warn-fg: #b45309;
   --err-bg: #fee2e2;
-  --err-fg: #991b1b;
+  --err-fg: #b91c1c;
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -37,12 +37,12 @@
 }
 
 [data-theme='dark'] {
-  --explorer-bg: #111113;
+  --explorer-bg: #121215;
   --bg-canvas: #09090b;
-  --bg-surface: #141417;
-  --bg-subtle: #18181b;
-  --bg-hover: #1f1f23;
-  --bg-active: rgba(37, 99, 235, 0.16);
+  --bg-surface: #18181b;
+  --bg-subtle: #1f1f23;
+  --bg-hover: #27272a;
+  --bg-active: rgba(37, 99, 235, 0.2);
 
   --border-hairline: #27272a;
   --border-strong: #3f3f46;
@@ -51,11 +51,11 @@
   --text-secondary: #d4d4d8;
   --text-muted: #a1a1aa;
 
-  --ok-bg: rgba(22, 163, 74, 0.18);
+  --ok-bg: rgba(22, 163, 74, 0.2);
   --ok-fg: #4ade80;
-  --warn-bg: rgba(217, 119, 6, 0.18);
+  --warn-bg: rgba(217, 119, 6, 0.2);
   --warn-fg: #fbbf24;
-  --err-bg: rgba(220, 38, 38, 0.2);
+  --err-bg: rgba(220, 38, 38, 0.22);
   --err-fg: #f87171;
 }
 
@@ -70,11 +70,11 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--bg-canvas);
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -97,15 +97,15 @@ a {
 @media print {
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #09090b !important;
   }
   #app {
     display: none !important;
   }
   #print-root {
     display: block !important;
-    padding: 16mm;
-    color: #0f172a;
+    padding: 15mm;
+    color: #09090b;
   }
   .print-doc table {
     width: 100%;

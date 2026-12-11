@@ -1,32 +1,31 @@
 import Dexie from 'dexie';
 
-const hasIDB = typeof indexedDB !== 'undefined';
 let db = null;
-
-if (hasIDB) {
-  db = new Dexie('minhtilab_workspace_hub_v2');
-  db.version(1).stores({
-    folders: 'id, order',
-    sessions: 'id, pluginId, folderId, updatedAt',
-  });
-  if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
-    navigator.storage.persist().catch(() => {});
+try {
+  if (typeof indexedDB !== 'undefined' && typeof window !== 'undefined' && window.origin !== 'null') {
+    db = new Dexie('minhtilab_workspace_hub_v3');
+    db.version(1).stores({
+      folders: 'id, order',
+      sessions: 'id, pluginId, folderId, updatedAt',
+    });
   }
+} catch (_) {
+  db = null;
 }
 
 const DEFAULT_FOLDERS = [
   { id: 'fld-sales-tour', name: 'Quotes & Tour Ops', order: 1, collapsed: false },
-  { id: 'fld-inventory', name: 'UK / US Warehouse BOM', order: 2, collapsed: false },
-  { id: 'fld-google-ops', name: 'Drive & Gmail Bridges', order: 3, collapsed: false },
+  { id: 'fld-inventory', name: 'UK / US Warehouse', order: 2, collapsed: false },
+  { id: 'fld-google-ops', name: 'Drive & Gmail', order: 3, collapsed: false },
 ];
 
 const DEFAULT_SESSIONS = [
-  { id: 'ses-b2b-q4', pluginId: 'batch-docs', folderId: 'fld-sales-tour', title: 'Q4 B2B Equipment Quotes (4)', preset: 'b2b-quotes', data: null, updatedAt: '2026-12-11 09:30' },
-  { id: 'ses-tour-dmc', pluginId: 'batch-docs', folderId: 'fld-sales-tour', title: 'Jan 2027 Ha Long & Hoi An Vouchers', preset: 'tour-dmc', data: null, updatedAt: '2026-12-11 09:45' },
-  { id: 'ses-bom-main', pluginId: 'bom-cockpit', folderId: 'fld-inventory', title: '3-Hub Kit Stock (UK / CA / NJ)', preset: 'uk-ca-nj', data: null, updatedAt: '2026-12-11 10:00' },
-  { id: 'ses-tvt-gate', pluginId: 'drive-gatekeeper', folderId: 'fld-google-ops', title: 'TVT 60m Subtitle Test Gatekeeper', preset: 'tvt-exam', data: null, updatedAt: '2026-12-11 08:50' },
-  { id: 'ses-nda-room', pluginId: 'drive-gatekeeper', folderId: 'fld-google-ops', title: 'Vendor RFP Data Room (120m)', preset: 'nda-onboarding', data: null, updatedAt: '2026-12-10 17:15' },
-  { id: 'ses-ap-mail', pluginId: 'gmail-logger', folderId: 'fld-google-ops', title: 'Supplier PDF Invoices -> Sheets', preset: 'ap-invoices', data: null, updatedAt: '2026-12-11 10:10' },
+  { id: 'ses-b2b-q4', pluginId: 'batch-docs', folderId: 'fld-sales-tour', title: 'Q4 B2B Quotes (4)', preset: 'b2b-quotes', data: null, updatedAt: '2026-12-11 09:30' },
+  { id: 'ses-tour-dmc', pluginId: 'batch-docs', folderId: 'fld-sales-tour', title: 'Ha Long & Hoi An Vouchers', preset: 'tour-dmc', data: null, updatedAt: '2026-12-11 09:45' },
+  { id: 'ses-bom-main', pluginId: 'bom-cockpit', folderId: 'fld-inventory', title: 'UK / CA / NJ Kit Stock', preset: 'uk-ca-nj', data: null, updatedAt: '2026-12-11 10:00' },
+  { id: 'ses-tvt-gate', pluginId: 'drive-gatekeeper', folderId: 'fld-google-ops', title: 'TVT 60m Subtitle Exam', preset: 'tvt-exam', data: null, updatedAt: '2026-12-11 08:50' },
+  { id: 'ses-nda-room', pluginId: 'drive-gatekeeper', folderId: 'fld-google-ops', title: 'Vendor RFP Data Room', preset: 'nda-onboarding', data: null, updatedAt: '2026-12-10 17:15' },
+  { id: 'ses-ap-mail', pluginId: 'gmail-logger', folderId: 'fld-google-ops', title: 'Supplier Invoices -> Sheets', preset: 'ap-invoices', data: null, updatedAt: '2026-12-11 10:10' },
   { id: 'ses-ota-mail', pluginId: 'gmail-logger', folderId: 'fld-google-ops', title: 'OTA Tour Bookings -> Calendar', preset: 'tour-bookings', data: null, updatedAt: '2026-12-10 19:20' },
 ];
 
@@ -39,20 +38,29 @@ function nowStamp() {
 
 export async function ensureWorkspaceSeeded() {
   if (!db) return;
-  const count = await db.folders.count();
-  if (count === 0) {
-    await db.folders.bulkPut(DEFAULT_FOLDERS);
-    await db.sessions.bulkPut(DEFAULT_SESSIONS);
+  try {
+    const count = await db.folders.count();
+    if (count === 0) {
+      await db.folders.bulkPut(DEFAULT_FOLDERS);
+      await db.sessions.bulkPut(DEFAULT_SESSIONS);
+    }
+  } catch (_) {
+    db = null;
   }
 }
 
 export async function listWorkspaceTree() {
   await ensureWorkspaceSeeded();
   if (!db) return { folders: structuredClone(memFolders), sessions: structuredClone(memSessions) };
-  const folders = await db.folders.orderBy('order').toArray();
-  const sessions = await db.sessions.toArray();
-  sessions.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
-  return { folders, sessions };
+  try {
+    const folders = await db.folders.orderBy('order').toArray();
+    const sessions = await db.sessions.toArray();
+    sessions.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    return { folders, sessions };
+  } catch (_) {
+    db = null;
+    return { folders: structuredClone(memFolders), sessions: structuredClone(memSessions) };
+  }
 }
 
 export async function getOrPickSession({ sessionId, pluginId, preset }) {
@@ -71,7 +79,7 @@ export async function getOrPickSession({ sessionId, pluginId, preset }) {
 export async function createWorkspaceFolder(name) {
   const { folders } = await listWorkspaceTree();
   const folder = { id: 'fld-' + Date.now().toString(36), name: name.trim(), order: folders.length + 1, collapsed: false };
-  if (db) await db.folders.put(folder);
+  if (db) await db.folders.put(folder).catch(() => { db = null; memFolders.push(folder); });
   else memFolders.push(folder);
   return folder;
 }
@@ -82,8 +90,8 @@ export async function toggleFolderCollapsed(folderId) {
     if (f) f.collapsed = !f.collapsed;
     return;
   }
-  const f = await db.folders.get(folderId);
-  if (f) await db.folders.put({ ...f, collapsed: !f.collapsed });
+  const f = await db.folders.get(folderId).catch(() => null);
+  if (f) await db.folders.put({ ...f, collapsed: !f.collapsed }).catch(() => {});
 }
 
 export async function createWorkspaceSession({ pluginId, folderId, title, preset = '' }) {
@@ -98,7 +106,7 @@ export async function createWorkspaceSession({ pluginId, folderId, title, preset
     data: null,
     updatedAt: nowStamp(),
   };
-  if (db) await db.sessions.put(ses);
+  if (db) await db.sessions.put(ses).catch(() => { db = null; memSessions.unshift(ses); });
   else memSessions.unshift(ses);
   return ses;
 }
@@ -110,21 +118,26 @@ export async function updateWorkspaceSession(sessionId, patch) {
     if (idx !== -1) memSessions[idx] = { ...memSessions[idx], ...patch, updatedAt };
     return memSessions[idx];
   }
-  const cur = await db.sessions.get(sessionId);
-  if (!cur) return null;
-  const next = { ...cur, ...patch, updatedAt };
-  await db.sessions.put(next);
-  return next;
+  try {
+    const cur = await db.sessions.get(sessionId);
+    if (!cur) return null;
+    const next = { ...cur, ...patch, updatedAt };
+    await db.sessions.put(next);
+    return next;
+  } catch (_) {
+    db = null;
+    return null;
+  }
 }
 
 export async function deleteWorkspaceSession(sessionId) {
-  if (db) await db.sessions.delete(sessionId);
+  if (db) await db.sessions.delete(sessionId).catch(() => {});
   else memSessions = memSessions.filter((s) => s.id !== sessionId);
 }
 
 export async function exportWorkspaceJson() {
   const tree = await listWorkspaceTree();
-  return JSON.stringify({ version: 2, exportedAt: nowStamp(), ...tree }, null, 2);
+  return JSON.stringify({ version: 3, exportedAt: nowStamp(), ...tree }, null, 2);
 }
 
 export async function importWorkspaceJson(jsonText) {

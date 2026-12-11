@@ -15,18 +15,111 @@ export function renderFolderExplorer({
   activePlugin,
   activeSession,
   collapsed,
-  searchQuery,
-  onSearchChange,
   onSelectSession,
   onRefresh,
 }) {
   const aside = el('aside', { className: `tm-explorer ${collapsed ? 'collapsed' : ''}` });
+  const inlineFolderSlot = el('div');
+  const listWrap = el('div', { className: 'tm-explorer-list' });
+  let filterText = '';
+
+  function openInlineFolderCreator() {
+    inlineFolderSlot.innerHTML = '';
+    let submitted = false;
+    const commit = async () => {
+      if (submitted) return;
+      submitted = true;
+      if (inp.value.trim()) {
+        await createWorkspaceFolder(inp.value.trim());
+        onRefresh();
+      } else {
+        inlineFolderSlot.innerHTML = '';
+      }
+    };
+    const inp = el('input', {
+      className: 'input',
+      placeholder: t('folderPrompt'),
+      onKeydown: (e) => {
+        if (e.key === 'Enter') commit();
+        else if (e.key === 'Escape') { submitted = true; inlineFolderSlot.innerHTML = ''; }
+      },
+      onBlur: commit,
+    });
+    inlineFolderSlot.appendChild(inp);
+    setTimeout(() => inp.focus(), 10);
+  }
+
+  function paintTree() {
+    listWrap.innerHTML = '';
+    const q = filterText.trim().toLowerCase();
+    for (const folder of tree.folders) {
+      const folderSessions = tree.sessions.filter((s) => {
+        if (s.folderId !== folder.id) return false;
+        if (!q) return true;
+        return s.title.toLowerCase().includes(q) || folder.name.toLowerCase().includes(q);
+      });
+      if (q && folderSessions.length === 0 && !folder.name.toLowerCase().includes(q)) continue;
+
+      const isFolded = !q && folder.collapsed;
+      const headerBtn = el(
+        'button',
+        {
+          type: 'button',
+          className: 'folder-header',
+          onClick: async () => {
+            await toggleFolderCollapsed(folder.id);
+            onRefresh();
+          },
+        },
+        [
+          iconEl(isFolded ? 'chevronRight' : 'chevronDown', 12),
+          iconEl('folder', 13),
+          el('span', { text: folder.name }),
+          el('span', { className: 'folder-count', text: String(folderSessions.length) }),
+        ]
+      );
+
+      const itemsBox = el('div');
+      if (!isFolded) {
+        for (const ses of folderSessions) {
+          const isActive = activeSession && ses.id === activeSession.id;
+          itemsBox.appendChild(
+            el(
+              'div',
+              { className: `session-item ${isActive ? 'active' : ''}`, onClick: () => onSelectSession(ses) },
+              [
+                el('span', { className: 'session-title', title: ses.title, text: ses.title }),
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'session-del',
+                    title: 'Delete',
+                    onClick: async (ev) => {
+                      ev.stopPropagation();
+                      if (tree.sessions.length <= 1) return;
+                      await deleteWorkspaceSession(ses.id);
+                      onRefresh();
+                    },
+                  },
+                  [iconEl('trash', 12)]
+                ),
+              ]
+            )
+          );
+        }
+      }
+      listWrap.appendChild(el('div', { className: 'folder-group' }, [headerBtn, itemsBox]));
+    }
+  }
 
   const searchInput = el('input', {
     className: 'input',
     placeholder: t('searchPlaceholder'),
-    value: searchQuery,
-    onInput: (e) => onSearchChange(e.target.value),
+    onInput: (e) => {
+      filterText = e.target.value;
+      paintTree();
+    },
   });
 
   const topActions = el('div', { className: 'tm-explorer-top' }, [
@@ -35,12 +128,12 @@ export function renderFolderExplorer({
         icon: 'plus',
         label: t('newSession'),
         className: 'btn primary sm',
-        size: 14,
+        size: 13,
         onClick: async () => {
           const ses = await createWorkspaceSession({
             pluginId: activePlugin.id,
             folderId: activeSession?.folderId,
-            title: `${activePlugin.shortLabel?.en || 'Session'} — ${new Date().toTimeString().slice(0, 5)}`,
+            title: `${activePlugin.shortLabel?.en || 'Doc'} ${new Date().toTimeString().slice(0, 5)}`,
             preset: activePlugin.presets?.[0] || '',
           });
           onSelectSession(ses);
@@ -50,83 +143,13 @@ export function renderFolderExplorer({
         icon: 'folderPlus',
         label: t('newFolder'),
         className: 'btn sm',
-        size: 14,
-        onClick: async () => {
-          const name = window.prompt(t('folderPrompt'), 'Client Project');
-          if (!name || !name.trim()) return;
-          await createWorkspaceFolder(name);
-          onRefresh();
-        },
+        size: 13,
+        onClick: openInlineFolderCreator,
       }),
     ]),
+    inlineFolderSlot,
     searchInput,
   ]);
-
-  const q = searchQuery.trim().toLowerCase();
-  const listWrap = el('div', { className: 'tm-explorer-list' });
-
-  for (const folder of tree.folders) {
-    const folderSessions = tree.sessions.filter((s) => {
-      if (s.folderId !== folder.id) return false;
-      if (!q) return true;
-      return s.title.toLowerCase().includes(q) || folder.name.toLowerCase().includes(q);
-    });
-    if (q && folderSessions.length === 0 && !folder.name.toLowerCase().includes(q)) continue;
-
-    const isFolded = !q && folder.collapsed;
-    const headerBtn = el(
-      'button',
-      {
-        type: 'button',
-        className: 'folder-header',
-        onClick: async () => {
-          await toggleFolderCollapsed(folder.id);
-          onRefresh();
-        },
-      },
-      [
-        iconEl(isFolded ? 'chevronRight' : 'chevronDown', 13),
-        iconEl('folder', 14),
-        el('span', { text: folder.name }),
-        el('span', { className: 'folder-count', text: String(folderSessions.length) }),
-      ]
-    );
-
-    const itemsBox = el('div');
-    if (!isFolded) {
-      for (const ses of folderSessions) {
-        const isActive = activeSession && ses.id === activeSession.id;
-        const row = el(
-          'div',
-          {
-            className: `session-item ${isActive ? 'active' : ''}`,
-            onClick: () => onSelectSession(ses),
-          },
-          [
-            el('span', { className: 'session-title', title: `${ses.title} (${ses.updatedAt})`, text: ses.title }),
-            el(
-              'button',
-              {
-                type: 'button',
-                className: 'session-del',
-                title: 'Delete session',
-                onClick: async (ev) => {
-                  ev.stopPropagation();
-                  if (tree.sessions.length <= 1) return;
-                  await deleteWorkspaceSession(ses.id);
-                  onRefresh();
-                },
-              },
-              [iconEl('trash', 13)]
-            ),
-          ]
-        );
-        itemsBox.appendChild(row);
-      }
-    }
-
-    listWrap.appendChild(el('div', { className: 'folder-group' }, [headerBtn, itemsBox]));
-  }
 
   const restoreInput = el('input', {
     type: 'file',
@@ -137,10 +160,10 @@ export function renderFolderExplorer({
       if (!f) return;
       try {
         await importWorkspaceJson(await f.text());
-        showToast('Workspace folders & sessions restored!');
+        showToast('Workspace restored!');
         onRefresh();
-      } catch (err) {
-        showToast('Invalid backup JSON file.');
+      } catch (_) {
+        showToast('Invalid JSON.');
       }
     },
   });
@@ -150,22 +173,20 @@ export function renderFolderExplorer({
       icon: 'download',
       label: t('backupJson'),
       className: 'btn sm ghost',
-      size: 13,
-      onClick: async () => {
-        const json = await exportWorkspaceJson();
-        downloadText(json, 'MinhTiLab_AutoDocs_Workspaces.json', 'application/json');
-      },
+      size: 12,
+      onClick: async () => downloadText(await exportWorkspaceJson(), 'AutoDocs_Workspaces.json', 'application/json'),
     }),
     iconBtn({
       icon: 'upload',
       label: t('restoreJson'),
       className: 'btn sm ghost',
-      size: 13,
+      size: 12,
       onClick: () => restoreInput.click(),
     }),
     restoreInput,
   ]);
 
+  paintTree();
   aside.append(topActions, listWrap, footer);
   return aside;
 }

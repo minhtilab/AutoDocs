@@ -2,13 +2,14 @@ import Dexie from 'dexie';
 import ExcelJS from 'exceljs';
 import { INITIAL_KITS, INITIAL_LEDGER, INITIAL_STOCK } from './presets.js';
 
-const hasIDB = typeof indexedDB !== 'undefined';
 let db = null;
-if (hasIDB) {
-  db = new Dexie('minhtilab_autodocs_bom_v1');
-  db.version(1).stores({
-    kv: 'key',
-  });
+try {
+  if (typeof indexedDB !== 'undefined' && typeof window !== 'undefined' && window.origin !== 'null') {
+    db = new Dexie('minhtilab_autodocs_bom_v3');
+    db.version(1).stores({ kv: 'key' });
+  }
+} catch (_) {
+  db = null;
 }
 
 let memoryFallback = null;
@@ -26,19 +27,24 @@ export async function loadWarehouseState() {
     if (!memoryFallback) memoryFallback = cloneDefaults();
     return structuredClone(memoryFallback);
   }
-  const saved = await db.kv.get('state');
-  if (saved?.value) return saved.value;
-  const fresh = cloneDefaults();
-  await db.kv.put({ key: 'state', value: fresh });
-  return fresh;
+  try {
+    const saved = await db.kv.get('state');
+    if (saved?.value) return saved.value;
+    const fresh = cloneDefaults();
+    await db.kv.put({ key: 'state', value: fresh });
+    return fresh;
+  } catch (_) {
+    db = null;
+    if (!memoryFallback) memoryFallback = cloneDefaults();
+    return structuredClone(memoryFallback);
+  }
 }
 
 export async function saveWarehouseState(state) {
-  if (!db) {
-    memoryFallback = structuredClone(state);
-    return;
+  memoryFallback = structuredClone(state);
+  if (db) {
+    await db.kv.put({ key: 'state', value: state }).catch(() => { db = null; });
   }
-  await db.kv.put({ key: 'state', value: state });
 }
 
 export async function resetWarehouseState() {
@@ -49,7 +55,6 @@ export async function resetWarehouseState() {
 
 export async function exportWarehouseXlsxBuffer(state) {
   const wb = new ExcelJS.Workbook();
-
   const wsStock = wb.addWorksheet('Stock_Levels');
   const sKeys = ['warehouse', 'sku', 'name', 'onHand', 'reorderPoint', 'reorderQty', 'unitCost', 'supplierEmail'];
   wsStock.columns = sKeys.map((k) => ({ header: k, key: k, width: 20 }));
@@ -61,7 +66,6 @@ export async function exportWarehouseXlsxBuffer(state) {
   wsLedger.columns = lKeys.map((k) => ({ header: k, key: k, width: 26 }));
   wsLedger.getRow(1).font = { bold: true };
   state.ledger.forEach((r) => wsLedger.addRow(r));
-
   return wb.xlsx.writeBuffer();
 }
 
@@ -97,8 +101,8 @@ export async function importWarehouseXlsxBuffer(arrayBuffer, currentState) {
       {
         ts: new Date().toISOString().slice(0, 16).replace('T', ' '),
         warehouse: 'ALL',
-        action: 'XLSX_SNAPSHOT_IMPORT',
-        details: `Imported ${importedStock.length} warehouse SKU records locally`,
+        action: 'XLSX_IMPORT',
+        details: `Imported ${importedStock.length} SKU records`,
       },
       ...currentState.ledger,
     ],

@@ -4,8 +4,8 @@ import { getLang, onLangChange, pick, setLang, t } from './i18n.js';
 import { startNetworkGuard } from './network-guard.js';
 import { getPluginById, listPlugins } from './registry.js';
 import { buildDeepLink, navigateToPlugin, parseHashRoute, startRouter } from './router.js';
-import { applyThemeToDom, getTheme, onThemeChange, toggleTheme } from './theme.js';
-import { el, iconBtn, renderCtaFooter, showToast } from './ui.js';
+import { applyThemeToDom, getTheme, toggleTheme } from './theme.js';
+import { el, iconBtn, renderProFooter, showToast } from './ui.js';
 import { getOrPickSession, listWorkspaceTree, updateWorkspaceSession } from './workspace-db.js';
 
 export function createStudioShell(rootEl) {
@@ -13,33 +13,40 @@ export function createStudioShell(rootEl) {
   startNetworkGuard();
 
   let explorerCollapsed = typeof window !== 'undefined' && window.innerWidth < 1024;
-  let searchQuery = '';
   let activeSessionId = '';
+  let activeMode = 'workspace';
   let activeCleanup = null;
+  let renderSeq = 0;
 
   async function renderAll() {
-    if (typeof activeCleanup === 'function') {
-      activeCleanup();
-      activeCleanup = null;
-    }
-
+    const seq = ++renderSeq;
     const plugins = listPlugins();
     const route = parseHashRoute(plugins[0]?.id || '');
     const activePlugin = getPluginById(route.pluginId);
-    const tree = await listWorkspaceTree();
+
+    const [tree, viewMod] = await Promise.all([
+      listWorkspaceTree(),
+      activePlugin ? activePlugin.loadView() : Promise.resolve(null),
+    ]);
+    if (seq !== renderSeq) return;
+
     const session = await getOrPickSession({
       sessionId: route.params.session || activeSessionId,
       pluginId: activePlugin?.id,
       preset: route.params.preset,
     });
+    if (seq !== renderSeq) return;
     activeSessionId = session?.id || '';
 
+    if (typeof activeCleanup === 'function') {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
     const lang = getLang();
-    const theme = getTheme();
     rootEl.innerHTML = '';
 
-    // Column 1: TypingMind Slim Dark Icon Dock (turns into iOS Bottom Tab Bar on Mobile)
-    const iconRail = el('nav', { className: 'tm-icon-rail', 'aria-label': 'Workspace Plugins' }, [
+    const iconRail = el('nav', { className: 'tm-icon-rail', 'aria-label': 'Plugins' }, [
       el('div', { className: 'tm-logo', text: 'MT' }),
       ...plugins.map((p) =>
         el(
@@ -49,10 +56,11 @@ export function createStudioShell(rootEl) {
             className: `tm-rail-btn ${p.id === activePlugin?.id ? 'active' : ''}`,
             onClick: () => {
               activeSessionId = '';
+              activeMode = 'workspace';
               navigateToPlugin(p.id);
             },
           },
-          [iconEl(p.icon || 'docs', 19), el('span', { text: pick(p.shortLabel || p.title) })]
+          [iconEl(p.icon || 'docs', 18), el('span', { text: pick(p.shortLabel || p.title) })]
         )
       ),
       el(
@@ -60,37 +68,17 @@ export function createStudioShell(rootEl) {
         {
           type: 'button',
           className: 'tm-rail-btn tm-mobile-only',
-          onClick: () => {
-            explorerCollapsed = !explorerCollapsed;
-            renderAll();
-          },
+          onClick: () => { explorerCollapsed = !explorerCollapsed; renderAll(); },
         },
-        [iconEl('folder', 19), el('span', { text: t('mobileFolders') })]
-      ),
-      el('div', { className: 'tm-rail-spacer' }),
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'tm-rail-btn tm-desktop-rail-only',
-          title: 'Toggle Light / Dark Appearance',
-          onClick: () => toggleTheme(),
-        },
-        [iconEl(theme === 'light' ? 'moon' : 'sun', 18), el('span', { text: theme === 'light' ? 'Dark' : 'Light' })]
+        [iconEl('folder', 18), el('span', { text: t('mobileFolders') })]
       ),
     ]);
 
-    // Column 2: Folders & Saved Sessions Explorer
     const explorer = renderFolderExplorer({
       tree,
       activePlugin,
       activeSession: session,
       collapsed: explorerCollapsed,
-      searchQuery,
-      onSearchChange: (val) => {
-        searchQuery = val;
-        renderAll();
-      },
       onSelectSession: (ses) => {
         activeSessionId = ses.id;
         if (typeof window !== 'undefined' && window.innerWidth < 1024) explorerCollapsed = true;
@@ -101,100 +89,131 @@ export function createStudioShell(rootEl) {
 
     const backdrop = el('div', {
       className: `tm-backdrop ${!explorerCollapsed ? 'open' : ''}`,
-      onClick: () => {
-        explorerCollapsed = true;
-        renderAll();
-      },
+      onClick: () => { explorerCollapsed = true; renderAll(); },
     });
 
-    // Column 3: Spacious Document Workspace
-    const savedIndicator = el('span', { className: 'badge ok', text: `${t('autoSaved')} • ${t('zeroBytes')}` });
+    const themeBtn = el('button', {
+      type: 'button',
+      className: 'btn sm ghost',
+      title: 'Light / Dark',
+      onClick: () => {
+        toggleTheme();
+        themeBtn.innerHTML = '';
+        themeBtn.appendChild(iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15));
+      },
+    }, [iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15)]);
+
+    const titleSlot = el('div', { style: 'min-width:0;display:flex;align-items:center;' });
+    function showTitleLabel(text) {
+      titleSlot.innerHTML = '';
+      titleSlot.appendChild(
+        el('strong', {
+          style: 'font-size:13.5px;cursor:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px;border-radius:4px;',
+          title: t('renamePrompt'),
+          text,
+          onClick: () => {
+            if (!session) return;
+            let done = false;
+            const saveTitle = async () => {
+              if (done) return;
+              done = true;
+              if (inp.value.trim() && inp.value.trim() !== session.title) {
+                await updateWorkspaceSession(session.id, { title: inp.value.trim() });
+                renderAll();
+              } else showTitleLabel(session.title);
+            };
+            const inp = el('input', {
+              className: 'input',
+              style: 'height:26px;width:210px;font-weight:600;',
+              value: session.title,
+              onKeydown: (e) => {
+                if (e.key === 'Enter') saveTitle();
+                else if (e.key === 'Escape') { done = true; showTitleLabel(session.title); }
+              },
+              onBlur: saveTitle,
+            });
+            titleSlot.innerHTML = '';
+            titleSlot.appendChild(inp);
+            setTimeout(() => { inp.focus(); inp.select(); }, 10);
+          },
+        })
+      );
+    }
+    showTitleLabel(session?.title || pick(activePlugin?.title));
+
+    const modeSwitch = el('div', { className: 'seg-switch' }, [
+      el('button', {
+        type: 'button',
+        className: `seg-btn ${activeMode === 'workspace' ? 'active' : ''}`,
+        text: t('tabWorkspace'),
+        onClick: () => { activeMode = 'workspace'; renderAll(); },
+      }),
+      el('button', {
+        type: 'button',
+        className: `seg-btn ${activeMode === 'script' ? 'active' : ''}`,
+        onClick: () => { activeMode = 'script'; renderAll(); },
+      }, [iconEl('code', 13), el('span', { text: t('tabScript') })]),
+    ]);
 
     const topbar = el('header', { className: 'tm-topbar' }, [
       el('div', { className: 'btn-row', style: 'min-width:0;' }, [
         iconBtn({
           icon: 'sidebar',
           className: 'btn sm ghost',
-          title: t('workspaces'),
-          onClick: () => {
-            explorerCollapsed = !explorerCollapsed;
-            renderAll();
-          },
+          onClick: () => { explorerCollapsed = !explorerCollapsed; renderAll(); },
         }),
-        el('strong', {
-          style: 'font-size:14px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
-          title: 'Click to rename this saved session',
-          text: session?.title || pick(activePlugin?.title),
-          onClick: async () => {
-            if (!session) return;
-            const nextTitle = window.prompt(t('renamePrompt'), session.title);
-            if (nextTitle && nextTitle.trim()) {
-              await updateWorkspaceSession(session.id, { title: nextTitle.trim() });
-              renderAll();
-            }
-          },
-        }),
+        titleSlot,
+        el('span', { className: 'badge ok', text: t('localBadge') }),
       ]),
+      modeSwitch,
       el('div', { className: 'btn-row' }, [
-        savedIndicator,
         iconBtn({
           icon: 'link',
-          label: t('copyDeepLink'),
-          className: 'btn sm',
+          label: t('shareLink'),
+          className: 'btn sm ghost',
           size: 13,
           onClick: async () => {
             const url = buildDeepLink(activePlugin?.id || '', session?.preset ? { preset: session.preset } : {});
-            await navigator.clipboard.writeText(url);
+            try { await navigator.clipboard.writeText(url); } catch (_) {}
             showToast(t('copiedLink'));
           },
         }),
-        iconBtn({
-          icon: theme === 'light' ? 'moon' : 'sun',
-          className: 'btn sm ghost tm-mobile-only',
-          size: 15,
-          onClick: () => toggleTheme(),
-        }),
+        themeBtn,
         el('button', {
           type: 'button',
           className: 'btn sm',
-          text: lang === 'en' ? 'EN | VI' : 'VI | EN',
+          text: lang.toUpperCase(),
           onClick: () => setLang(lang === 'en' ? 'vi' : 'en'),
         }),
       ]),
     ]);
 
     const stage = el('div', { className: 'tm-stage' });
-    const mainCol = el('main', { className: 'tm-main' }, [topbar, stage]);
+    rootEl.appendChild(el('div', { className: 'tm-app' }, [iconRail, backdrop, explorer, el('main', { className: 'tm-main' }, [topbar, stage])]));
 
-    rootEl.appendChild(el('div', { className: 'tm-app' }, [iconRail, backdrop, explorer, mainCol]));
-
-    if (activePlugin) {
+    if (activePlugin && viewMod) {
       const mountBox = el('div');
       stage.appendChild(mountBox);
-      const viewMod = await activePlugin.loadView();
       activeCleanup = await viewMod.mount(mountBox, {
         lang,
+        mode: activeMode,
         params: route.params,
         session,
         saveSessionData: async (dataPatch, extraPatch = {}) => {
           if (!session) return;
           const updated = await updateWorkspaceSession(session.id, { data: dataPatch, ...extraPatch });
-          if (updated) {
-            session.data = updated.data;
-            savedIndicator.textContent = `${t('autoSaved')} ${updated.updatedAt.slice(11)} • ${t('zeroBytes')}`;
-          }
+          if (updated) session.data = updated.data;
         },
         setPresetParam: async (preset) => {
           if (session) await updateWorkspaceSession(session.id, { preset, data: null });
           navigateToPlugin(activePlugin.id, { session: session?.id || '', preset });
         },
       });
-      stage.appendChild(renderCtaFooter(pick(activePlugin.title)));
+      stage.appendChild(renderProFooter(pick(activePlugin.title)));
     }
   }
 
   startRouter(() => renderAll());
   onLangChange(() => renderAll());
-  onThemeChange(() => renderAll());
   renderAll();
 }

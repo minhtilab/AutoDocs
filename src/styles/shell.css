@@ -4,16 +4,15 @@
   width: 100%;
 }
 
-/* Column 1: TypingMind Slim Dark Icon Dock */
 .tm-icon-rail {
-  width: 64px;
+  width: 60px;
   background: var(--rail-bg);
   color: var(--rail-text);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 6px;
-  gap: 6px;
+  padding: 10px 4px;
+  gap: 4px;
   flex-shrink: 0;
   z-index: 50;
   position: sticky;
@@ -22,22 +21,21 @@
 }
 
 .tm-logo {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 8px;
   background: var(--accent);
   color: #fff;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
   display: grid;
   place-items: center;
-  margin-bottom: 10px;
-  letter-spacing: -0.03em;
+  margin-bottom: 8px;
 }
 
 .tm-rail-btn {
-  width: 52px;
-  padding: 8px 4px;
+  width: 50px;
+  padding: 7px 2px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -46,14 +44,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   font-size: 10px;
   font-weight: 500;
   transition: background 0.12s, color 0.12s;
 }
 
 .tm-rail-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
   color: #ffffff;
 }
 
@@ -62,13 +60,8 @@
   color: var(--rail-active-text);
 }
 
-.tm-rail-spacer {
-  margin-top: auto;
-}
-
-/* Column 2: TypingMind Folders & Saved Sessions Explorer */
 .tm-explorer {
-  width: 264px;
+  width: 242px;
   background: var(--explorer-bg);
   border-right: 1px solid var(--border-hairline);
   display: flex;
@@ -84,11 +77,11 @@
 }
 
 .tm-explorer-top {
-  padding: 12px;
+  padding: 10px;
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .tm-explorer-list {
@@ -98,14 +91,13 @@
 }
 
 .tm-explorer-foot {
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-top: 1px solid var(--border-hairline);
   display: flex;
-  gap: 6px;
+  gap: 4px;
   justify-content: space-between;
 }
 
-/* Column 3: Spacious Document Workspace */
 .tm-main {
   flex: 1;
   min-width: 0;
@@ -115,13 +107,13 @@
 }
 
 .tm-topbar {
-  height: 54px;
-  padding: 0 20px;
+  height: 50px;
+  padding: 0 18px;
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   background: var(--bg-surface);
   position: sticky;
   top: 0;
@@ -129,43 +121,39 @@
 }
 
 .tm-stage {
-  padding: 22px 28px 56px;
-  max-width: 1380px;
+  padding: 18px 22px 36px;
+  max-width: 1440px;
   width: 100%;
   margin: 0 auto;
+  flex: 1;
 }
 
-.tm-backdrop {
-  display: none;
-}
-
+.tm-backdrop,
 .tm-mobile-only {
   display: none;
 }
 
-/* iPad (768px - 1023px): Keep 64px Icon Dock, turn Folder Explorer into Slide-Over Drawer */
 @media (max-width: 1023px) {
   .tm-explorer {
     position: fixed;
-    left: 64px;
+    left: 60px;
     top: 0;
     bottom: 0;
     z-index: 60;
-    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.18);
+    box-shadow: 12px 0 28px rgba(0, 0, 0, 0.18);
   }
   .tm-backdrop.open {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(0, 0, 0, 0.32);
     z-index: 55;
   }
   .tm-stage {
-    padding: 18px 20px 48px;
+    padding: 14px 16px 40px;
   }
 }
 
-/* iPhone / Mobile (< 768px): Fixed iOS Bottom Tab Bar + Full Slide-Over Folder Sheet */
 @media (max-width: 767px) {
   .tm-icon-rail {
     position: fixed;
@@ -174,15 +162,13 @@
     left: 0;
     right: 0;
     width: 100%;
-    height: calc(58px + env(safe-area-inset-bottom, 0px));
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
     flex-direction: row;
     justify-content: space-around;
     border-top: 1px solid #27272a;
   }
-  .tm-logo,
-  .tm-rail-spacer,
-  .tm-desktop-rail-only {
+  .tm-logo {
     display: none;
   }
   .tm-mobile-only {
@@ -191,18 +177,18 @@
   .tm-rail-btn {
     flex: 1;
     width: auto;
-    padding: 6px 2px;
+    padding: 5px 2px;
   }
   .tm-explorer {
     left: 0;
-    width: min(86vw, 310px);
-    bottom: 58px;
+    width: min(85vw, 290px);
+    bottom: 56px;
     height: auto;
   }
   .tm-topbar {
-    padding: 0 12px;
+    padding: 0 10px;
   }
   .tm-stage {
-    padding: 14px 12px 84px;
+    padding: 12px 10px 80px;
   }
 }
