@@ -1,0 +1,91 @@
+export const LANDING_COPY = {
+  en: {
+    navTools: 'Free Tools',
+    navGoogle: 'Google Bridge',
+    navTour: 'Tour Tariff AI',
+    navTeams: 'For Companies',
+    openStudio: 'Open Free Studio',
+    heroPill: '100% Free Forever • Zero Login • 0 Bytes Uploaded to Server',
+    heroTitle: 'Automate everyday paperwork right inside your browser & Google Workspace.',
+    heroLead:
+      'Merge Excel into Word & PDF packets, run 3-warehouse BOM stock, lock timed Google Drive files, and log Gmail attachments to Sheets — 100% client-side with zero data leaving your device.',
+    ctaPrimary: 'Launch Workspace Studio — Free',
+    ctaSecondary: 'Explore 4 Live Modules',
+    tryScenario: 'Open this template in Studio',
+    bentoHeading: 'Built for operations teams tired of bloated subscriptions',
+    bentoSub: 'Your spreadsheets and contracts stay on your computer, while 1-click Apps Script connects your Google apps.',
+    b1Title: 'Connect your existing Google Workspace in one click',
+    b1Desc:
+      'Already paying for Google? Generate clean, self-hosted Apps Script (.gs) bridges that link Sheets, Docs, Drive folders, Calendar, and Gmail Drafts inside your own account.',
+    b2Title: 'Zero Server Storage (F12 Verifiable)',
+    b2Desc:
+      'Every .xlsx, .csv, and .docx file is processed purely in browser RAM & IndexedDB. Unplug Wi-Fi and keep working safely on confidential pricing.',
+    b3Title: 'Folders & Saved Sessions Like a Desktop App',
+    b3Desc:
+      'Organize client batches into custom folders, edit cells inline on live A4 paper, and back up your entire workspace to a portable JSON or Excel file.',
+    b4Title: 'Inbound Tour & DMC Automation Sister Hub',
+    b4Desc:
+      'Running a travel agency or DMC? Pair our free Hotel/Transport Voucher studio with tour.minhtilab.com to parse 15-page hotel PDF tariffs automatically.',
+    toolsHeading: '4 Free Production Studios — Ready in One Click',
+    toolsSub: 'No account creation. Click any module to launch preloaded sample data immediately.',
+    openModule: 'Open Tool',
+    footerLeft: 'MinhTiLab AutoDocs • Free Local-First Paperwork & Google Workspace Hub',
+    // Separate discreet For Companies view (#enterprise)
+    entBack: 'Back to Homepage',
+    entBadge: 'Optional Turnkey Implementation for Companies',
+    entTitle: 'Custom Multi-Staff Google Workspace & Operations Architecture',
+    entLead:
+      'All browser tools and standard .gs blueprints on docs.minhtilab.com are 100% free. For companies needing multi-department permissions, ERP/accounting sync, or custom DMC/warehouse workflows, MinhTiLab provides dedicated engineering setups.',
+    entCard1Title: 'Single Google Workflow Setup',
+    entCard1Meta: 'Turnkey • 3–5 Business Days',
+    entCard1Desc: 'Custom Sheets-to-Docs PDF + Gmail Draft pipeline, Timed Assessment Portal, or Quota-safe Gmail-to-Sheets AP Invoice parser installed directly on your company Google Workspace.',
+    entCard2Title: 'Multi-Staff Operations Cockpit',
+    entCard2Meta: 'Airtable / SaaS Replacement • 7–10 Days',
+    entCard2Desc: 'Concurrent-safe LockService multi-warehouse BOM inventory or DMC multi-vendor booking cockpit with role-based views, immutable audit logs, and 30-day warranty.',
+    entCopyBtn: 'Copy Company Project Brief',
+  },
+  vi: {
+    navTools: 'Bộ Công Cụ Miễn Phí',
+    navGoogle: 'Nối Hệ Sinh Thái Google',
+    navTour: 'Báo Giá Tour AI',
+    navTeams: 'Dành Cho Doanh Nghiệp',
+    openStudio: 'Mở Bàn Làm Việc',
+    heroPill: 'Miễn Phí 100% • Không Cần Đăng Nhập • 0 Byte Gửi Về Máy Chủ',
+    heroTitle: 'Tự động hóa việc giấy tờ ngay trên trình duyệt & bộ Google có sẵn.',
+    heroLead:
+      'Trộn bảng Excel ra hàng loạt Word & PDF, quản lý kho lắp ráp BOM đa kho, khóa đề thi hẹn giờ trên Drive và tự bóc hóa đơn Gmail vào Sheets — xử lý 100% trên máy bạn, không lộ 1 byte dữ liệu.',
+    ctaPrimary: 'Mở Bàn Làm Việc Miễn Phí',
+    ctaSecondary: 'Xem 4 Công Cụ Có Sẵn',
+    tryScenario: 'Mở ngay mẫu này trong Bàn làm việc',
+    bentoHeading: 'Thiết kế cho dân vận hành chán ngấy phần mềm thuê bao rườm rà',
+    bentoSub: 'Bảng giá và hợp đồng nằm trọn trên máy bạn, kèm bộ sinh mã nối thông 6 ứng dụng Google hoàn toàn miễn phí.',
+    b1Title: 'Liên kết trọn bộ Google Workspace có sẵn chỉ với 1 cú bấm',
+    b1Desc:
+      'Đang dùng sẵn Gmail & Google Sheets? Tự sinh bộ mã Apps Script (.gs) sạch chạy ngay trên tài khoản Google của bạn để nối thông Sheets, Docs, Drive, Calendar và Gmail Draft.',
+    b2Title: 'Không Lưu File Trên Server (Bấm F12 Kiểm Chứng)',
+    b2Desc:
+      'Toàn bộ file .xlsx, .csv, .docx chạy thẳng trên RAM & IndexedDB trình duyệt. Rút dây mạng vẫn trộn hợp đồng bình thường, an toàn tuyệt đối.',
+    b3Title: 'Quản Lý Cây Thư Mục & Lưu Phiên Cũ Như Phần Mềm Cài Máy',
+    b3Desc:
+      'Chia Folder theo từng khách hàng, gõ sửa trực tiếp trên trang giấy A4 xem trước và sao lưu toàn bộ phiên làm việc ra 1 file nhẹ mang đi mọi thiết bị.',
+    b4Title: 'Hệ Sinh Thái Chuyên Biệt Cho Điều Hành Tour & DMC',
+    b4Desc:
+      'Làm du lịch Inbound? Kết hợp công cụ xuất Voucher khách sạn/xe miễn phí tại đây với tour.minhtilab.com để bóc hợp đồng giá phòng PDF dài 15 trang bằng AI.',
+    toolsHeading: '4 Bàn Công Cụ Miễn Phí — Bấm Là Chạy Ngay',
+    toolsSub: 'Không bắt tạo tài khoản. Nạp sẵn dữ liệu mẫu thực tế cho từng ngành.',
+    openModule: 'Mở Công Cụ',
+    footerLeft: 'MinhTiLab AutoDocs • Trạm Công Cụ Giấy Tờ Local-First Miễn Phí',
+    entBack: 'Quay lại Trang chủ',
+    entBadge: 'Dịch Vụ Tùy Biến Riêng Theo Yêu Cầu Công Ty',
+    entTitle: 'Triển Khai Hệ Thống Tự Động Hóa Nội Bộ Đa Nhân Sự Trên Google Workspace',
+    entLead:
+      'Toàn bộ công cụ trên docs.minhtilab.com đều miễn phí 100%. Riêng với doanh nghiệp cần phân quyền nhiều phòng ban, nối phần mềm kế toán hoặc may đo luồng Kho / Điều hành Tour phức tạp, đội ngũ MinhTiLab nhận cài đặt trọn gói vào hệ thống nội bộ của công ty.',
+    entCard1Title: 'Gói Nối Tự Động 1 Quy Trình Chuẩn',
+    entCard1Meta: 'Bàn giao trọn gói • 3–5 ngày',
+    entCard1Desc: 'Cài đặt luồng Sheets -> PDF -> Gmail Draft chờ sếp duyệt, Cổng phát tài liệu hẹn giờ khóa tải file, hoặc Bộ quét hóa đơn Gmail đổ về Sheets & Calendar.',
+    entCard2Title: 'Gói Hệ Thống Điều Hành Đa Nhân Sự',
+    entCard2Meta: 'Thay thế phần mềm thuê bao • 7–10 ngày',
+    entCard2Desc: 'Xây dựng Cockpit quản lý Kho định mức BOM đa chi nhánh hoặc Điều hành Tour đa nhà cung cấp chống ghi đè dữ liệu (LockService), sổ cái kiểm toán và hướng dẫn nội bộ.',
+    entCopyBtn: 'Copy Mẫu Yêu Cầu Tư Vấn Doanh Nghiệp',
+  },
+};

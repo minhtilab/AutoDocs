@@ -1,11 +1,18 @@
-// Hash + Query deep-link router (#bom-cockpit?preset=uk-ca-nj)
-// Enables direct 1-click Upwork proposal links into any plugin & industry preset.
+// Hash + Query router supporting:
+// 1. "" or "#home" -> Flagship Free-First Landing Page
+// 2. "#enterprise" -> Separate Discreet Company Setup Page
+// 3. "#studio" or "#<pluginId>?preset=..." -> Dual-Rail App Dashboard
 
 const routeListeners = new Set();
 
-export function parseHashRoute(defaultPluginId = '') {
+export function parseHashRoute(defaultPluginId = 'batch-docs') {
   const raw = (typeof window !== 'undefined' ? window.location.hash : '').replace(/^#/, '');
-  if (!raw) return { pluginId: defaultPluginId, params: {} };
+  if (!raw || raw === 'home') {
+    return { surface: 'home', pluginId: defaultPluginId, params: {} };
+  }
+  if (raw === 'enterprise') {
+    return { surface: 'enterprise', pluginId: defaultPluginId, params: {} };
+  }
 
   const [idPart, queryPart = ''] = raw.split('?');
   const params = {};
@@ -14,20 +21,30 @@ export function parseHashRoute(defaultPluginId = '') {
     for (const [k, v] of sp.entries()) params[k] = v;
   }
   return {
-    pluginId: idPart || defaultPluginId,
+    surface: 'studio',
+    pluginId: idPart === 'studio' ? defaultPluginId : idPart || defaultPluginId,
     params,
   };
+}
+
+export function goHome() {
+  if (typeof window !== 'undefined') {
+    window.location.hash = 'home';
+  }
+}
+
+export function goEnterprise() {
+  if (typeof window !== 'undefined') {
+    window.location.hash = 'enterprise';
+  }
 }
 
 export function navigateToPlugin(pluginId, params = {}) {
   const qs = new URLSearchParams(params).toString();
   const nextHash = qs ? `#${pluginId}?${qs}` : `#${pluginId}`;
   if (typeof window !== 'undefined') {
-    if (window.location.hash === nextHash) {
-      emitRoute();
-    } else {
-      window.location.hash = nextHash;
-    }
+    if (window.location.hash === nextHash) emitRoute();
+    else window.location.hash = nextHash;
   }
 }
 

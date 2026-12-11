@@ -1,11 +1,14 @@
+import { renderEnterprisePage } from '../landing/enterprise-page.js';
+import { renderHomePage } from '../landing/home-page.js';
 import { renderFolderExplorer } from './explorer.js';
 import { iconEl } from './icons.js';
-import { getLang, onLangChange, pick, setLang, t } from './i18n.js';
+import { getLang, onLangChange, pick, t } from './i18n.js';
 import { startNetworkGuard } from './network-guard.js';
 import { getPluginById, listPlugins } from './registry.js';
-import { buildDeepLink, navigateToPlugin, parseHashRoute, startRouter } from './router.js';
-import { applyThemeToDom, getTheme, toggleTheme } from './theme.js';
-import { el, iconBtn, renderProFooter, showToast } from './ui.js';
+import { goEnterprise, goHome, navigateToPlugin, parseHashRoute, startRouter } from './router.js';
+import { applyThemeToDom } from './theme.js';
+import { renderStudioTopbar } from './topbar.js';
+import { el } from './ui.js';
 import { getOrPickSession, listWorkspaceTree, updateWorkspaceSession } from './workspace-db.js';
 
 export function createStudioShell(rootEl) {
@@ -21,9 +24,25 @@ export function createStudioShell(rootEl) {
   async function renderAll() {
     const seq = ++renderSeq;
     const plugins = listPlugins();
-    const route = parseHashRoute(plugins[0]?.id || '');
-    const activePlugin = getPluginById(route.pluginId);
+    const route = parseHashRoute(plugins[0]?.id || 'batch-docs');
 
+    if (typeof activeCleanup === 'function') {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    if (route.surface === 'home') {
+      renderHomePage(rootEl);
+      window.scrollTo?.(0, 0);
+      return;
+    }
+    if (route.surface === 'enterprise') {
+      renderEnterprisePage(rootEl);
+      window.scrollTo?.(0, 0);
+      return;
+    }
+
+    const activePlugin = getPluginById(route.pluginId);
     const [tree, viewMod] = await Promise.all([
       listWorkspaceTree(),
       activePlugin ? activePlugin.loadView() : Promise.resolve(null),
@@ -38,16 +57,17 @@ export function createStudioShell(rootEl) {
     if (seq !== renderSeq) return;
     activeSessionId = session?.id || '';
 
-    if (typeof activeCleanup === 'function') {
-      activeCleanup();
-      activeCleanup = null;
-    }
-
-    const lang = getLang();
     rootEl.innerHTML = '';
 
     const iconRail = el('nav', { className: 'tm-icon-rail', 'aria-label': 'Plugins' }, [
-      el('div', { className: 'tm-logo', text: 'MT' }),
+      el('button', {
+        type: 'button',
+        className: 'tm-logo',
+        style: 'border:0;cursor:pointer;',
+        title: 'Back to Homepage',
+        text: 'MT',
+        onClick: () => goHome(),
+      }),
       ...plugins.map((p) =>
         el(
           'button',
@@ -92,101 +112,14 @@ export function createStudioShell(rootEl) {
       onClick: () => { explorerCollapsed = true; renderAll(); },
     });
 
-    const themeBtn = el('button', {
-      type: 'button',
-      className: 'btn sm ghost',
-      title: 'Light / Dark',
-      onClick: () => {
-        toggleTheme();
-        themeBtn.innerHTML = '';
-        themeBtn.appendChild(iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15));
-      },
-    }, [iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15)]);
-
-    const titleSlot = el('div', { style: 'min-width:0;display:flex;align-items:center;' });
-    function showTitleLabel(text) {
-      titleSlot.innerHTML = '';
-      titleSlot.appendChild(
-        el('strong', {
-          style: 'font-size:13.5px;cursor:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px;border-radius:4px;',
-          title: t('renamePrompt'),
-          text,
-          onClick: () => {
-            if (!session) return;
-            let done = false;
-            const saveTitle = async () => {
-              if (done) return;
-              done = true;
-              if (inp.value.trim() && inp.value.trim() !== session.title) {
-                await updateWorkspaceSession(session.id, { title: inp.value.trim() });
-                renderAll();
-              } else showTitleLabel(session.title);
-            };
-            const inp = el('input', {
-              className: 'input',
-              style: 'height:26px;width:210px;font-weight:600;',
-              value: session.title,
-              onKeydown: (e) => {
-                if (e.key === 'Enter') saveTitle();
-                else if (e.key === 'Escape') { done = true; showTitleLabel(session.title); }
-              },
-              onBlur: saveTitle,
-            });
-            titleSlot.innerHTML = '';
-            titleSlot.appendChild(inp);
-            setTimeout(() => { inp.focus(); inp.select(); }, 10);
-          },
-        })
-      );
-    }
-    showTitleLabel(session?.title || pick(activePlugin?.title));
-
-    const modeSwitch = el('div', { className: 'seg-switch' }, [
-      el('button', {
-        type: 'button',
-        className: `seg-btn ${activeMode === 'workspace' ? 'active' : ''}`,
-        text: t('tabWorkspace'),
-        onClick: () => { activeMode = 'workspace'; renderAll(); },
-      }),
-      el('button', {
-        type: 'button',
-        className: `seg-btn ${activeMode === 'script' ? 'active' : ''}`,
-        onClick: () => { activeMode = 'script'; renderAll(); },
-      }, [iconEl('code', 13), el('span', { text: t('tabScript') })]),
-    ]);
-
-    const topbar = el('header', { className: 'tm-topbar' }, [
-      el('div', { className: 'btn-row', style: 'min-width:0;' }, [
-        iconBtn({
-          icon: 'sidebar',
-          className: 'btn sm ghost',
-          onClick: () => { explorerCollapsed = !explorerCollapsed; renderAll(); },
-        }),
-        titleSlot,
-        el('span', { className: 'badge ok', text: t('localBadge') }),
-      ]),
-      modeSwitch,
-      el('div', { className: 'btn-row' }, [
-        iconBtn({
-          icon: 'link',
-          label: t('shareLink'),
-          className: 'btn sm ghost',
-          size: 13,
-          onClick: async () => {
-            const url = buildDeepLink(activePlugin?.id || '', session?.preset ? { preset: session.preset } : {});
-            try { await navigator.clipboard.writeText(url); } catch (_) {}
-            showToast(t('copiedLink'));
-          },
-        }),
-        themeBtn,
-        el('button', {
-          type: 'button',
-          className: 'btn sm',
-          text: lang.toUpperCase(),
-          onClick: () => setLang(lang === 'en' ? 'vi' : 'en'),
-        }),
-      ]),
-    ]);
+    const topbar = renderStudioTopbar({
+      session,
+      activePlugin,
+      activeMode,
+      onToggleExplorer: () => { explorerCollapsed = !explorerCollapsed; renderAll(); },
+      onModeChange: (m) => { activeMode = m; renderAll(); },
+      onSessionRenamed: () => renderAll(),
+    });
 
     const stage = el('div', { className: 'tm-stage' });
     rootEl.appendChild(el('div', { className: 'tm-app' }, [iconRail, backdrop, explorer, el('main', { className: 'tm-main' }, [topbar, stage])]));
@@ -195,7 +128,7 @@ export function createStudioShell(rootEl) {
       const mountBox = el('div');
       stage.appendChild(mountBox);
       activeCleanup = await viewMod.mount(mountBox, {
-        lang,
+        lang: getLang(),
         mode: activeMode,
         params: route.params,
         session,
@@ -209,7 +142,15 @@ export function createStudioShell(rootEl) {
           navigateToPlugin(activePlugin.id, { session: session?.id || '', preset });
         },
       });
-      stage.appendChild(renderProFooter(pick(activePlugin.title)));
+      stage.appendChild(
+        el('footer', { className: 'pro-footer' }, [
+          el('span', { text: t('footerNote') }),
+          el('div', { className: 'btn-row' }, [
+            el('button', { type: 'button', className: 'btn sm ghost', text: '← Home', onClick: () => goHome() }),
+            el('button', { type: 'button', className: 'btn sm', text: t('copyBrief'), onClick: () => goEnterprise() }),
+          ]),
+        ])
+      );
     }
   }
 
