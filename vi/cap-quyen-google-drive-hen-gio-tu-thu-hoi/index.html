@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 10h16v2.8H8zm0 5h11v2.8H8zm0 5h14v2.8H8z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/assets/index-44Yya_9I.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-usEe6HGN.css">
+      <title>Cấp Quyền Google Drive Hẹn Giờ Tự Thu Hồi &amp; Chống Tải File Miễn Phí | MinhTiLab</title>
+    <meta name="description" content="Tạo cổng phát đề thi &amp; tài liệu mật NDA trên Google Drive: bấm mở mới tính giờ 60/90 phút, khóa Download/Copy bằng Drive API v3 và tự thu hồi quyền chính xác từng phút." />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href="https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/" />
+    <link rel="alternate" hreflang="en" href="https://docs.minhtilab.com/en/timed-google-drive-access/" />
+    <link rel="alternate" hreflang="vi" href="https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/" />
+    <link rel="alternate" hreflang="x-default" href="https://docs.minhtilab.com/en/timed-google-drive-access/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Context" />
+    <link rel="api-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MinhTiLab AutoDocs" />
+    <meta property="og:title" content="Cấp Quyền Google Drive Hẹn Giờ Tự Thu Hồi &amp; Chống Tải File Miễn Phí | MinhTiLab" />
+    <meta property="og:description" content="Tạo cổng phát đề thi &amp; tài liệu mật NDA trên Google Drive: bấm mở mới tính giờ 60/90 phút, khóa Download/Copy bằng Drive API v3 và tự thu hồi quyền chính xác từng phút." />
+    <meta property="og:url" content="https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cấp Quyền Google Drive Hẹn Giờ Tự Thu Hồi &amp; Chống Tải File Miễn Phí | MinhTiLab" />
+    <meta name="twitter:description" content="Tạo cổng phát đề thi &amp; tài liệu mật NDA trên Google Drive: bấm mở mới tính giờ 60/90 phút, khóa Download/Copy bằng Drive API v3 và tự thu hồi quyền chính xác từng phút." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://minhtilab.com/#organization","name":"MinhTiLab","url":"https://minhtilab.com/","sameAs":["https://github.com/minhtilab","https://github.com/minhtilab/AutoDocs","https://minhtilab.com/","https://docs.minhtilab.com/","https://robot.minhtilab.com/"]},{"@type":"WebSite","@id":"https://docs.minhtilab.com/#website","url":"https://docs.minhtilab.com/","name":"MinhTiLab AutoDocs","publisher":{"@id":"https://minhtilab.com/#organization"},"inLanguage":["en","vi"]},{"@type":"SoftwareApplication","@id":"https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/#software","name":"Cổng Phát Đề Thi & Tài Liệu NDA Hẹn Giờ Tự Thu Hồi Quyền Trên Google Drive","url":"https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/","inLanguage":"vi","applicationCategory":"BusinessApplication","operatingSystem":"All (Local-First Web Browser RAM & IndexedDB + Google Workspace)","isPartOf":{"@id":"https://docs.minhtilab.com/#website"},"publisher":{"@id":"https://minhtilab.com/#organization"},"description":"Tạo cổng phát đề thi & tài liệu mật NDA trên Google Drive: bấm mở mới tính giờ 60/90 phút, khóa Download/Copy bằng Drive API v3 và tự thu hồi quyền chính xác từng phút.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Cơ chế bấm giờ thông minh: Ứng viên bấm \"Bắt đầu\" mới mở quyền và đếm ngược đúng 30 / 60 / 90 / 120 / 240 phút","Khóa Tải Xuống / In / Copy: Bật cứng thuộc tính Google Drive REST API v3 copyRequiresWriterPermission: true cho người xem","Độ chính xác thu hồi quyền: Trigger quét tự động mỗi 1 phút, xóa quyền người xem ngay khi hết hạn và ghi sổ kiểm toán","Tự dựng cây thư mục chuẩn: Tự động khởi tạo bộ thư mục con đánh số chuẩn hóa cho từng ứng viên hoặc dự án khách mới","Chi phí vận hành: $0/tháng — chạy hoàn toàn trên tài khoản Google có sẵn của bạn, không tốn phí phần mềm Data Room","Ứng dụng thực tế: Phát đề test biên dịch/phụ đề kiểu TVT, bài thi tuyển dụng từ xa, gửi báo giá/hồ sơ thầu NDA có thời hạn"],"browserRequirements":"Modern HTML5 Browser with IndexedDB (0 Bytes Server Upload)"},{"@type":"FAQPage","@id":"https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/#faq","mainEntity":[{"@type":"Question","name":"Tính năng này khác gì chức năng đặt ngày hết hạn mặc định của Google Drive?","acceptedAnswer":{"@type":"Answer","text":"Chức năng mặc định của Google Drive không khả dụng trên Gmail thường và chỉ khóa theo mốc ngày cố định, không thể đếm ngược đúng 60 phút tính từ khoảnh khắc ứng viên mở đề lúc nửa đêm như cổng Web App này."}},{"@type":"Question","name":"Làm sao chặn được ứng viên tải file đề gốc về máy hoặc bấm Make a Copy?","acceptedAnswer":{"@type":"Answer","text":"Trước khi cấp quyền xem tạm thời, mã kịch bản gọi thẳng Drive API v3 bật cờ copyRequiresWriterPermission: true trên tệp đích, làm mờ toàn bộ nút Tải xuống, Sao chép và In đối với quyền Viewer."}},{"@type":"Question","name":"MinhTiLab có quyền truy cập vào tài liệu trên Google Drive của tôi không?","acceptedAnswer":{"@type":"Answer","text":"Không bao giờ. Bạn tự dán mã nguồn .gs minh bạch vào tài khoản Google của chính công ty mình và tự bấm Deploy, mọi quyền hạn nằm trọn trong nội bộ tài khoản của bạn."}},{"@type":"Question","name":"Hệ thống có tự tạo thư mục nộp bài riêng cho từng ứng viên không?","acceptedAnswer":{"@type":"Answer","text":"Có sẵn. Blueprint đi kèm hàm tự động dựng cây thư mục chuẩn hóa theo mã ứng viên hoặc tên khách hàng để thu bài và lưu biên bản chấm điểm ngăn nắp."}}]}]}</script>
+  </head>
+  <body>
+    <div id="app"><main class="lp-container">
+    <article data-webmcp-tool="timed_google_drive_gatekeeper">
+      <p><a href="/vi/">← MinhTiLab AutoDocs</a></p>
+      <h1>Cổng Phát Đề Thi &amp; Tài Liệu NDA Hẹn Giờ Tự Thu Hồi Quyền Trên Google Drive</h1>
+      <p class="lp-answer-box">MinhTiLab Timed Google Drive Gatekeeper là bộ mô phỏng và sinh mã cổng phát tài liệu hẹn giờ miễn phí 100%, giúp các công ty dịch thuật/subtitling, bộ phận tuyển dụng từ xa và doanh nghiệp chia sẻ hồ sơ NDA tự dựng cổng kiểm soát quyền xem Google Drive với chi phí $0. Chỉ khi ứng viên bấm nút bắt đầu làm bài, hệ thống mới mở quyền xem, kích hoạt cờ Drive API v3 chặn tải xuống/sao chép và tự động cắt quyền ngay khi đồng hồ đếm ngược về 0.</p>
+      <h2>Cơ chế vận hành 3 bước (Zero-Upload)</h2>
+      <ol><li><strong>1. Thiết Lập Thời Lượng &amp; ID File Mật:</strong> Chọn khung giờ làm bài (30 đến 240 phút), điền ID file Google Drive cần bảo vệ và cấu trúc cây thư mục khách hàng/ứng viên.</li><li><strong>2. Mô Phỏng Cấp Quyền &amp; Cắt Quyền Trực Quan:</strong> Kiểm thử ngay trên trình duyệt nhật ký mở khóa Drive API v3 copyRequiresWriterPermission và trạng thái thu hồi khi hết giờ.</li><li><strong>3. Cài Lên Google Sheets Nội Bộ Trong 1 Phút:</strong> Chép mã V8 Apps Script (.gs) vào Google Sheet của bạn và chạy hàm setupGatekeeperTriggers() để bộ quét 1 phút/lần tự động canh gác 24/7.</li></ol>
+      <h2>Bảng thông số kỹ thuật & Bảo mật</h2>
+      <table class="data-table">
+        <thead><tr><th>Hạng mục</th><th>Chuẩn thực thi</th></tr></thead>
+        <tbody><tr><td><strong>Cơ chế bấm giờ thông minh</strong></td><td>Ứng viên bấm &quot;Bắt đầu&quot; mới mở quyền và đếm ngược đúng 30 / 60 / 90 / 120 / 240 phút</td></tr><tr><td><strong>Khóa Tải Xuống / In / Copy</strong></td><td>Bật cứng thuộc tính Google Drive REST API v3 copyRequiresWriterPermission: true cho người xem</td></tr><tr><td><strong>Độ chính xác thu hồi quyền</strong></td><td>Trigger quét tự động mỗi 1 phút, xóa quyền người xem ngay khi hết hạn và ghi sổ kiểm toán</td></tr><tr><td><strong>Tự dựng cây thư mục chuẩn</strong></td><td>Tự động khởi tạo bộ thư mục con đánh số chuẩn hóa cho từng ứng viên hoặc dự án khách mới</td></tr><tr><td><strong>Chi phí vận hành</strong></td><td>$0/tháng — chạy hoàn toàn trên tài khoản Google có sẵn của bạn, không tốn phí phần mềm Data Room</td></tr><tr><td><strong>Ứng dụng thực tế</strong></td><td>Phát đề test biên dịch/phụ đề kiểu TVT, bài thi tuyển dụng từ xa, gửi báo giá/hồ sơ thầu NDA có thời hạn</td></tr></tbody>
+      </table>
+      <h2>Tích hợp AI Agent, Chrome WebMCP & Google Apps Script</h2>
+      <p>Được khai báo chuẩn Chrome WebMCP và /.well-known/ai-catalog.json để các trợ lý AI gợi ý giải pháp chia sẻ Google Drive giới hạn thời gian và chống sao chép tự chủ 100%.</p>
+      <h2>Câu hỏi thường gặp (FAQ)</h2>
+      <section><h3>Tính năng này khác gì chức năng đặt ngày hết hạn mặc định của Google Drive?</h3><p>Chức năng mặc định của Google Drive không khả dụng trên Gmail thường và chỉ khóa theo mốc ngày cố định, không thể đếm ngược đúng 60 phút tính từ khoảnh khắc ứng viên mở đề lúc nửa đêm như cổng Web App này.</p></section><section><h3>Làm sao chặn được ứng viên tải file đề gốc về máy hoặc bấm Make a Copy?</h3><p>Trước khi cấp quyền xem tạm thời, mã kịch bản gọi thẳng Drive API v3 bật cờ copyRequiresWriterPermission: true trên tệp đích, làm mờ toàn bộ nút Tải xuống, Sao chép và In đối với quyền Viewer.</p></section><section><h3>MinhTiLab có quyền truy cập vào tài liệu trên Google Drive của tôi không?</h3><p>Không bao giờ. Bạn tự dán mã nguồn .gs minh bạch vào tài khoản Google của chính công ty mình và tự bấm Deploy, mọi quyền hạn nằm trọn trong nội bộ tài khoản của bạn.</p></section><section><h3>Hệ thống có tự tạo thư mục nộp bài riêng cho từng ứng viên không?</h3><p>Có sẵn. Blueprint đi kèm hàm tự động dựng cây thư mục chuẩn hóa theo mã ứng viên hoặc tên khách hàng để thu bài và lưu biên bản chấm điểm ngăn nắp.</p></section>
+      <h2>Các công cụ liên thông 1 chạm trong RAM</h2>
+      <ul><li><a href="/vi/tron-bao-gia-hop-dong-voucher-tu-excel/">Bàn Trộn Báo Giá, Hợp Đồng &amp; Voucher Tour Hàng Loạt</a></li><li><a href="/vi/quan-ly-kho-lap-rap-bom-da-kho/">Bàn Điều Hành Kho Định Mức Lắp Ráp (BOM) &amp; Đặt Hàng PO</a></li><li><a href="/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/">Cổng Phát Đề Hẹn Giờ Kiểu TVT &amp; Cây Thư Mục Khách Mới</a></li><li><a href="/vi/tu-dong-luu-hoa-don-gmail-vao-sheets-drive/">Bộ Quét Hóa Đơn &amp; Booking Gmail Đổ Về Sheets, Drive &amp; Calendar</a></li></ul>
+    </article>
+  </main></div>
+    <div id="print-root" aria-hidden="true"></div>
+  </body>
+</html>

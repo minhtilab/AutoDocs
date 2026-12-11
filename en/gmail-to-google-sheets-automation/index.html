@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 10h16v2.8H8zm0 5h11v2.8H8zm0 5h14v2.8H8z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/assets/index-44Yya_9I.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-usEe6HGN.css">
+      <title>Free Gmail to Google Sheets, Drive &amp; Calendar Auto-Logger Script | MinhTiLab</title>
+    <meta name="description" content="Extract invoices, tour bookings, and RFQs from Gmail into Google Sheets, archive PDFs into YYYY/MM Drive folders, and pin Calendar due dates with Message-ID dedupe." />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href="https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/" />
+    <link rel="alternate" hreflang="en" href="https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/" />
+    <link rel="alternate" hreflang="vi" href="https://docs.minhtilab.com/vi/tu-dong-luu-hoa-don-gmail-vao-sheets-drive/" />
+    <link rel="alternate" hreflang="x-default" href="https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Context" />
+    <link rel="api-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MinhTiLab AutoDocs" />
+    <meta property="og:title" content="Free Gmail to Google Sheets, Drive &amp; Calendar Auto-Logger Script | MinhTiLab" />
+    <meta property="og:description" content="Extract invoices, tour bookings, and RFQs from Gmail into Google Sheets, archive PDFs into YYYY/MM Drive folders, and pin Calendar due dates with Message-ID dedupe." />
+    <meta property="og:url" content="https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free Gmail to Google Sheets, Drive &amp; Calendar Auto-Logger Script | MinhTiLab" />
+    <meta name="twitter:description" content="Extract invoices, tour bookings, and RFQs from Gmail into Google Sheets, archive PDFs into YYYY/MM Drive folders, and pin Calendar due dates with Message-ID dedupe." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://minhtilab.com/#organization","name":"MinhTiLab","url":"https://minhtilab.com/","sameAs":["https://github.com/minhtilab","https://github.com/minhtilab/AutoDocs","https://minhtilab.com/","https://docs.minhtilab.com/","https://robot.minhtilab.com/"]},{"@type":"WebSite","@id":"https://docs.minhtilab.com/#website","url":"https://docs.minhtilab.com/","name":"MinhTiLab AutoDocs","publisher":{"@id":"https://minhtilab.com/#organization"},"inLanguage":["en","vi"]},{"@type":"SoftwareApplication","@id":"https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/#software","name":"Gmail to Google Sheets, Drive Archive & Calendar Auto-Logger","url":"https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/","inLanguage":"en","applicationCategory":"BusinessApplication","operatingSystem":"All (Local-First Web Browser RAM & IndexedDB + Google Workspace)","isPartOf":{"@id":"https://docs.minhtilab.com/#website"},"publisher":{"@id":"https://minhtilab.com/#organization"},"description":"Extract invoices, tour bookings, and RFQs from Gmail into Google Sheets, archive PDFs into YYYY/MM Drive folders, and pin Calendar due dates with Message-ID dedupe.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Polling & Quota Safety: 5-minute time-driven trigger capped at MAX_THREADS_PER_RUN: 20 to stay well inside Google Apps Script quotas","Zero-Duplicate Guarantee: Strict RFC Message-ID ledger lookup before writing rows or saving attachments","Drive Filing Structure: Automatically creates /YYYY/YYYY-MM/ subfolders in Google Drive and stores clean clickable file URLs","Calendar Sync: Auto-pins invoice due dates or guest arrival dates onto Google Calendar","1-Click In-RAM Pipeline: Transfers extracted email rows directly into Batch Document Studio in browser RAM","Subscription Savings: $0/month self-hosted alternative to paid per-task Zapier / Make Gmail-to-Sheets zaps"],"browserRequirements":"Modern HTML5 Browser with IndexedDB (0 Bytes Server Upload)"},{"@type":"FAQPage","@id":"https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/#faq","mainEntity":[{"@type":"Question","name":"How does this Gmail-to-Sheets script avoid logging the same email thread twice?","acceptedAnswer":{"@type":"Answer","text":"Every individual email carries a globally unique RFC Message-ID. Before appending to Google Sheets or saving a PDF to Drive, the poller checks an in-memory Set of logged Message-IDs and skips previously processed messages."}},{"@type":"Question","name":"Will a busy inbox hit the 6-minute Google Apps Script execution timeout?","acceptedAnswer":{"@type":"Answer","text":"No. The generated poller processes a safe batch of 20 threads per 5-minute run and swaps the Gmail label once complete, draining large backlogs reliably across consecutive runs without timing out."}},{"@type":"Question","name":"Can I test my email parsing rules before installing the script in Gmail?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste any sample supplier invoice, RFQ, or OTA booking confirmation into the live sandbox box on this page to verify extracted reference codes, currency totals, dates, and YYYY/MM Drive paths instantly."}},{"@type":"Question","name":"Can extracted bookings be turned immediately into confirmation PDFs or Word vouchers?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click the Pipe to Docs button on the toolbar to pass extracted Gmail records directly in browser RAM into Batch Document Studio and export formatted .docx or A4 PDF confirmations."}}]}]}</script>
+  </head>
+  <body>
+    <div id="app"><main class="lp-container">
+    <article data-webmcp-tool="gmail_to_sheets_drive_logger">
+      <p><a href="/en/">← MinhTiLab AutoDocs</a></p>
+      <h1>Gmail to Google Sheets, Drive Archive &amp; Calendar Auto-Logger</h1>
+      <p class="lp-answer-box">MinhTiLab Gmail Auto-Logger is a free interactive extraction workbench and quota-safe Google Apps Script generator that turns labeled Gmail threads into structured Google Sheets rows, organized YYYY/MM Google Drive attachment archives, and Google Calendar payment/arrival reminders without recurring Zapier or Make task bills. Built-in RFC Message-ID deduplication and 20-thread batch throttling prevent duplicate entries and Apps Script timeout errors.</p>
+      <h2>How It Works (3-Step Zero-Upload Pipeline)</h2>
+      <ol><li><strong>1. Live Gmail Filter &amp; Body Sandbox:</strong> Test your Gmail search query and paste real invoice or tour booking text to preview regex extraction of reference codes, amounts, and due dates.</li><li><strong>2. Verify Message-ID Deduplication:</strong> Simulate a second 5-minute polling cycle in one click to confirm already-processed Message-IDs are skipped cleanly.</li><li><strong>3. Pipe to Docs or Install 5-Min Poller:</strong> Pipe extracted records in RAM straight to Batch Docs for voucher/receipt generation, or install the V8 Apps Script inside Google Sheets.</li></ol>
+      <h2>Technical Specifications & Privacy Guarantees</h2>
+      <table class="data-table">
+        <thead><tr><th>Specification</th><th>Implementation</th></tr></thead>
+        <tbody><tr><td><strong>Polling &amp; Quota Safety</strong></td><td>5-minute time-driven trigger capped at MAX_THREADS_PER_RUN: 20 to stay well inside Google Apps Script quotas</td></tr><tr><td><strong>Zero-Duplicate Guarantee</strong></td><td>Strict RFC Message-ID ledger lookup before writing rows or saving attachments</td></tr><tr><td><strong>Drive Filing Structure</strong></td><td>Automatically creates /YYYY/YYYY-MM/ subfolders in Google Drive and stores clean clickable file URLs</td></tr><tr><td><strong>Calendar Sync</strong></td><td>Auto-pins invoice due dates or guest arrival dates onto Google Calendar</td></tr><tr><td><strong>1-Click In-RAM Pipeline</strong></td><td>Transfers extracted email rows directly into Batch Document Studio in browser RAM</td></tr><tr><td><strong>Subscription Savings</strong></td><td>$0/month self-hosted alternative to paid per-task Zapier / Make Gmail-to-Sheets zaps</td></tr></tbody>
+      </table>
+      <h2>AI Agent, Chrome WebMCP & Google Apps Script Discovery</h2>
+      <p>Discoverable via Chrome WebMCP and /.well-known/ai-catalog.json as gmail_to_sheets_drive_logger so finance, AP, and travel operations agents can generate deduplicated Gmail ingestion pipelines.</p>
+      <h2>Frequently Asked Questions</h2>
+      <section><h3>How does this Gmail-to-Sheets script avoid logging the same email thread twice?</h3><p>Every individual email carries a globally unique RFC Message-ID. Before appending to Google Sheets or saving a PDF to Drive, the poller checks an in-memory Set of logged Message-IDs and skips previously processed messages.</p></section><section><h3>Will a busy inbox hit the 6-minute Google Apps Script execution timeout?</h3><p>No. The generated poller processes a safe batch of 20 threads per 5-minute run and swaps the Gmail label once complete, draining large backlogs reliably across consecutive runs without timing out.</p></section><section><h3>Can I test my email parsing rules before installing the script in Gmail?</h3><p>Yes. Paste any sample supplier invoice, RFQ, or OTA booking confirmation into the live sandbox box on this page to verify extracted reference codes, currency totals, dates, and YYYY/MM Drive paths instantly.</p></section><section><h3>Can extracted bookings be turned immediately into confirmation PDFs or Word vouchers?</h3><p>Yes. Click the Pipe to Docs button on the toolbar to pass extracted Gmail records directly in browser RAM into Batch Document Studio and export formatted .docx or A4 PDF confirmations.</p></section>
+      <h2>Connected Modules (1-Click In-RAM Pipeline)</h2>
+      <ul><li><a href="/en/batch-docx-pdf-mail-merge/">Batch Quote, Contract &amp; Tour Voucher Studio</a></li><li><a href="/en/multi-warehouse-bom-inventory/">Multi-Warehouse Kit/BOM &amp; Supplier PO Cockpit</a></li><li><a href="/en/timed-google-drive-access/">Timed Google Drive Gatekeeper &amp; Folder Onboarding</a></li><li><a href="/en/gmail-to-google-sheets-automation/">Gmail-to-Sheets, Drive &amp; Calendar Auto-Logger</a></li></ul>
+    </article>
+  </main></div>
+    <div id="print-root" aria-hidden="true"></div>
+  </body>
+</html>

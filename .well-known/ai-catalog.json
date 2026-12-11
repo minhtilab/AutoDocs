@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "2026-07-28",
+  "standard": "SEP-2127 / Chrome WebMCP Progressive Catalog",
+  "organization": {
+    "name": "MinhTiLab",
+    "url": "https://minhtilab.com/",
+    "hubUrl": "https://docs.minhtilab.com/"
+  },
+  "privacyGuarantee": "100% client-side execution in browser RAM and IndexedDB (0 bytes uploaded to external servers).",
+  "tools": [
+    {
+      "name": "batch_docx_pdf_generator",
+      "pluginId": "batch-docs",
+      "title": {
+        "en": "Batch Quote, Contract & Tour Voucher Studio",
+        "vi": "Bàn Trộn Báo Giá, Hợp Đồng & Voucher Tour Hàng Loạt"
+      },
+      "description": "Merge Excel (.xlsx) or CSV rows into batch Word (.docx) ZIP archives, printable A4 PDFs, and Gmail Draft links 100% locally in browser RAM with zero server upload.",
+      "inputFormats": [
+        ".xlsx",
+        ".csv",
+        ".docx"
+      ],
+      "outputFormats": [
+        ".docx",
+        ".zip",
+        ".pdf",
+        "Google Apps Script .gs"
+      ],
+      "zeroUpload": true,
+      "presets": [
+        "b2b-quotes",
+        "tour-dmc"
+      ],
+      "urls": {
+        "en": "https://docs.minhtilab.com/en/batch-docx-pdf-mail-merge/",
+        "vi": "https://docs.minhtilab.com/vi/tron-bao-gia-hop-dong-voucher-tu-excel/",
+        "directStudio": "https://docs.minhtilab.com/#batch-docs"
+      }
+    },
+    {
+      "name": "multi_warehouse_bom_cockpit",
+      "pluginId": "bom-cockpit",
+      "title": {
+        "en": "Multi-Warehouse Kit/BOM & Supplier PO Cockpit",
+        "vi": "Bàn Điều Hành Kho Định Mức Lắp Ráp (BOM) & Đặt Hàng PO"
+      },
+      "description": "Calculate buildable assembly kits across multiple warehouses (UK, US-CA, US-NJ), deduct BOM component SKUs atomically, flag low-stock POs, and sync single-file .xlsx snapshots locally.",
+      "inputFormats": [
+        ".xlsx"
+      ],
+      "outputFormats": [
+        ".xlsx",
+        "In-RAM PO Rows",
+        "Google Apps Script .gs"
+      ],
+      "zeroUpload": true,
+      "presets": [
+        "uk-ca-nj"
+      ],
+      "urls": {
+        "en": "https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/",
+        "vi": "https://docs.minhtilab.com/vi/quan-ly-kho-lap-rap-bom-da-kho/",
+        "directStudio": "https://docs.minhtilab.com/#bom-cockpit"
+      }
+    },
+    {
+      "name": "timed_google_drive_gatekeeper",
+      "pluginId": "drive-gatekeeper",
+      "title": {
+        "en": "Timed Google Drive Gatekeeper & Folder Onboarding",
+        "vi": "Cổng Phát Đề Hẹn Giờ Kiểu TVT & Cây Thư Mục Khách Mới"
+      },
+      "description": "Simulate and generate Google Drive API v3 timed access portals (30–240 minutes) with copyRequiresWriterPermission anti-download locks, 1-minute auto-revocation, and standardized client folder trees.",
+      "inputFormats": [
+        "Google Drive File ID",
+        "Recipient Email"
+      ],
+      "outputFormats": [
+        "Google Apps Script Web App .gs",
+        "Audit Log Preview"
+      ],
+      "zeroUpload": true,
+      "presets": [
+        "tvt-exam",
+        "nda-onboarding"
+      ],
+      "urls": {
+        "en": "https://docs.minhtilab.com/en/timed-google-drive-access/",
+        "vi": "https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/",
+        "directStudio": "https://docs.minhtilab.com/#drive-gatekeeper"
+      }
+    },
+    {
+      "name": "gmail_to_sheets_drive_logger",
+      "pluginId": "gmail-logger",
+      "title": {
+        "en": "Gmail-to-Sheets, Drive & Calendar Auto-Logger",
+        "vi": "Bộ Quét Hóa Đơn & Booking Gmail Đổ Về Sheets, Drive & Calendar"
+      },
+      "description": "Test regex extraction and generate a quota-safe 5-minute Gmail-to-Google Sheets, YYYY/MM Drive folder, and Calendar auto-logger script with Message-ID deduplication.",
+      "inputFormats": [
+        "Gmail Search Query",
+        "Raw Email Text / PDF Attachments"
+      ],
+      "outputFormats": [
+        "Extracted Ledger Rows",
+        "In-RAM Batch Docs Pipe",
+        "Google Apps Script .gs"
+      ],
+      "zeroUpload": true,
+      "presets": [
+        "ap-invoices",
+        "tour-bookings"
+      ],
+      "urls": {
+        "en": "https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/",
+        "vi": "https://docs.minhtilab.com/vi/tu-dong-luu-hoa-don-gmail-vao-sheets-drive/",
+        "directStudio": "https://docs.minhtilab.com/#gmail-logger"
+      }
+    }
+  ]
+}

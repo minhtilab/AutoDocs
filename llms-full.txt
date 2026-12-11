@@ -1,0 +1,121 @@
+# MinhTiLab AutoDocs
+
+> 100% free, local-first paperwork and Google Workspace automation studio running strictly in browser RAM & IndexedDB (0 bytes uploaded) with 1-click self-hosted Google Apps Script V8 (.gs) bridges.
+
+## Core Production Tools (English)
+- [Batch Quote, Contract & Tour Voucher Studio](https://docs.minhtilab.com/en/batch-docx-pdf-mail-merge/): Merge Excel (.xlsx) or CSV rows into batch Word (.docx) ZIP archives, printable A4 PDFs, and Gmail Draft links 100% locally in browser RAM with zero server upload.
+- [Multi-Warehouse Kit/BOM & Supplier PO Cockpit](https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/): Calculate buildable assembly kits across multiple warehouses (UK, US-CA, US-NJ), deduct BOM component SKUs atomically, flag low-stock POs, and sync single-file .xlsx snapshots locally.
+- [Timed Google Drive Gatekeeper & Folder Onboarding](https://docs.minhtilab.com/en/timed-google-drive-access/): Simulate and generate Google Drive API v3 timed access portals (30–240 minutes) with copyRequiresWriterPermission anti-download locks, 1-minute auto-revocation, and standardized client folder trees.
+- [Gmail-to-Sheets, Drive & Calendar Auto-Logger](https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/): Test regex extraction and generate a quota-safe 5-minute Gmail-to-Google Sheets, YYYY/MM Drive folder, and Calendar auto-logger script with Message-ID deduplication.
+
+## Bộ Công Cụ Tiếng Việt (Vietnamese)
+- [Bàn Trộn Báo Giá, Hợp Đồng & Voucher Tour Hàng Loạt](https://docs.minhtilab.com/vi/tron-bao-gia-hop-dong-voucher-tu-excel/): Sửa trực tiếp từng ô, xem trước trang giấy A4 thật và xuất hàng loạt Word .docx (.zip) hoặc PDF
+- [Bàn Điều Hành Kho Định Mức Lắp Ráp (BOM) & Đặt Hàng PO](https://docs.minhtilab.com/vi/quan-ly-kho-lap-rap-bom-da-kho/): Trừ lùi linh kiện bộ Kit 3 kho UK / CA / NJ, sổ cái xuất nhập & sao lưu 1 file .xlsx duy nhất
+- [Cổng Phát Đề Hẹn Giờ Kiểu TVT & Cây Thư Mục Khách Mới](https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/): Cấp quyền xem tài liệu đúng 60/90 phút từ lúc bấm mở, chặn Download/Copy & tự thu hồi quyền
+- [Bộ Quét Hóa Đơn & Booking Gmail Đổ Về Sheets, Drive & Calendar](https://docs.minhtilab.com/vi/tu-dong-luu-hoa-don-gmail-vao-sheets-drive/): Quét Gmail 5 phút/lần chống trùng Message-ID cho Hóa đơn mua hàng, Booking Tour & Thư hỏi giá
+
+## Machine-Readable Documentation & Ecosystem
+- [Full Technical Documentation (llms-full.txt)](https://docs.minhtilab.com/llms-full.txt): Complete architecture, specs, and Q&A for all modules.
+- [AI & WebMCP Tool Catalog](https://docs.minhtilab.com/.well-known/ai-catalog.json): Structured SEP-2127 / Chrome WebMCP tool definitions.
+- [Enterprise Google Workspace Setup](https://docs.minhtilab.com/en/enterprise/): Turnkey multi-staff deployment for companies.
+- [MinhTiLab Main Ecosystem Hub](https://minhtilab.com/): Parent AI & zero-upload office automation laboratory.
+
+## Batch Quote, Contract & Tour Voucher Studio (batch-docs)
+URL (EN): https://docs.minhtilab.com/en/batch-docx-pdf-mail-merge/
+URL (VI): https://docs.minhtilab.com/vi/tron-bao-gia-hop-dong-voucher-tu-excel/
+
+MinhTiLab Batch Document Studio is a 100% free, local-first mail merge workbench that converts Excel (.xlsx) and CSV spreadsheets into bulk Word (.docx) ZIP archives and clean A4 PDFs directly inside browser RAM. Zero bytes are uploaded to any external server, making it safe for confidential B2B quotes, legal contracts, HR letters, and inbound Tour/DMC vouchers, with optional 1-click Google Apps Script automation.
+
+- **Execution Runtime**: 100% Client-Side Browser RAM & IndexedDB (0.00 KB Server Upload)
+- **Supported Inputs**: Microsoft Excel (.xlsx), UTF-8 CSV (.csv), Custom Word Templates (.docx)
+- **Batch Outputs**: Merged Word (.docx) inside .zip archive, Clean A4 Print/PDF, Direct Gmail Compose Link
+- **Built-In Industry Presets**: B2B Sales Quotations & Service Contracts, Inbound Tour / DMC Hotel & Transport Vouchers
+- **Google Workspace Tier 2**: Auto-generated V8 Apps Script (.gs) linking Google Sheets, Google Docs, Drive folders & Gmail Drafts
+- **License & Account**: 100% Free Forever • Zero Login Required • Offline-Capable
+
+### Q: Does this Excel to Word mail merge tool upload my customer list or contracts to a server?
+A: No. Every spreadsheet cell and .docx template is parsed strictly inside your browser RAM and local IndexedDB. You can open DevTools (F12 -> Network) or disconnect Wi-Fi while merging to verify 0 bytes leave your computer.
+
+### Q: Can I use my own company Word (.docx) letterhead with tables and logos?
+A: Yes. Upload any .docx file containing curly-brace placeholders such as {Doc_ID}, {Client_Or_Group}, or any column header from your Excel sheet, and the engine preserves your native Word styles, tables, and margins.
+
+### Q: How do travel agencies and DMCs automate multi-service tour vouchers?
+A: Switch to the Tour & DMC Vouchers preset to generate hotel, cruise, and limousine vouchers in bulk, and pair it with tour.minhtilab.com when you need AI extraction from complex 15-page hotel PDF tariffs.
+
+### Q: Can my team run this automatically inside Google Sheets and Google Docs?
+A: Yes. Open the Apps Script (.gs) tab inside Studio to copy a ready-to-run V8 script that merges Google Sheets rows into Google Docs PDFs, files them in Drive, and creates Gmail Drafts inside your own Google account.
+
+## Multi-Warehouse Kit/BOM & Supplier PO Cockpit (bom-cockpit)
+URL (EN): https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/
+URL (VI): https://docs.minhtilab.com/vi/quan-ly-kho-lap-rap-bom-da-kho/
+
+MinhTiLab Multi-Warehouse BOM Cockpit is a free, zero-upload inventory assembly calculator built for hardware, e-commerce kitting, and wholesale distribution teams running multiple hubs without monthly Airtable or ERP per-seat fees. It computes real-time buildable kits per warehouse, deducts component SKUs atomically into an immutable IndexedDB movement ledger, pipes low-stock Purchase Orders directly into Batch Docs in RAM, and exports portable .xlsx snapshots.
+
+- **Storage & Privacy**: Local Browser IndexedDB + Portable Single-File Excel (.xlsx) Backup (0 B Server Upload)
+- **Multi-Location Support**: Independent stock thresholds & buildable-kit math per warehouse hub (UK-MAN, US-CA, US-NJ)
+- **BOM Kitting Logic**: Bottleneck component detection, atomic multi-SKU deduction, immutable movement ledger
+- **1-Click In-RAM Pipeline**: Pipes low-stock SKU reorder rows directly into Batch Document Studio without file re-upload
+- **Concurrency Protection (Tier 2)**: Google Apps Script V8 with LockService.getDocumentLock() preventing multi-staff race conditions
+- **Cost Model**: 100% Free Client-Side Cockpit • Zero Per-Seat SaaS Subscription
+
+### Q: How does the buildable kit calculator handle bottleneck BOM components?
+A: For each selected warehouse, the engine divides every required SKU on-hand balance by its per-kit BOM quantity and takes the floor minimum, showing the exact number of complete kits ready to ship right now.
+
+### Q: Can I move my inventory ledger between computers without a cloud database?
+A: Yes. Click Export .XLSX at any time to save both your live Stock_Levels and Stock_Ledger tabs into one standard Excel workbook, then restore it on another browser or open it directly in Google Sheets.
+
+### Q: How does the Google Sheets Apps Script prevent two warehouse staff from overwriting stock?
+A: The generated Tier 2 blueprint wraps every kit deduction inside LockService.getDocumentLock(), queuing concurrent edits safely and auto-drafting supplier Purchase Order emails in Gmail when stock drops below minimum.
+
+### Q: Can I turn low-stock alerts into formal Purchase Order Word/PDF documents?
+A: Yes. Use the 1-Click Pipe to Docs button on the toolbar to transfer all low-stock SKUs directly in browser RAM into the Batch Quote & PO Document Studio without exporting or uploading intermediate files.
+
+## Timed Google Drive Gatekeeper & Folder Onboarding (drive-gatekeeper)
+URL (EN): https://docs.minhtilab.com/en/timed-google-drive-access/
+URL (VI): https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/
+
+MinhTiLab Timed Google Drive Gatekeeper is a free self-hosted portal generator and live simulator for localization agencies, remote hiring teams, and M&A/NDA data rooms that need expiring Google Drive file permissions on standard Google Workspace tiers. When a candidate or client clicks start, the generated V8 Web App enables Drive API v3 copyRequiresWriterPermission anti-download protection, grants viewer access, and revokes access automatically down to the minute.
+
+- **Timer Trigger Model**: Countdown starts only when the candidate/client clicks "Start Session" (30 / 60 / 90 / 120 / 240 mins)
+- **Anti-Download / Anti-Copy**: Enforces Google Drive REST API v3 copyRequiresWriterPermission: true (blocks Viewer Download, Print & Copy)
+- **Revocation Precision**: 1-minute time-driven Apps Script sweeper revoking expired permissions and logging immutable timestamps
+- **Folder Provisioning**: Auto-builds standardized numbered client/candidate Google Drive folder trees in one click
+- **Hosting Cost**: $0/month self-hosted inside your own Google Workspace / Gmail account (no third-party VDR subscription)
+- **Ideal Use Cases**: Timed subtitling/translation tests (TVT-style), technical coding exams, time-boxed vendor NDA reviews
+
+### Q: Why not just use Google Drive built-in expiration dates?
+A: Native Google Drive link expiration is restricted on personal accounts and fixed to a calendar timestamp rather than starting dynamically at the exact minute a candidate opens an exam. Our Web App starts the 60 or 90-minute clock on demand.
+
+### Q: How does the script prevent viewers from downloading or copying the exam file?
+A: Before adding the recipient as a temporary reader, the script patches the file via Drive API v3 with copyRequiresWriterPermission: true, disabling Download, Make a Copy, and Print options for viewers.
+
+### Q: Does MinhTiLab ever gain access to our Google Drive files?
+A: Never. You paste the generated .gs source code directly into your own Google account under Extensions -> Apps Script, so OAuth tokens and file permissions stay 100% inside your organization.
+
+### Q: Can it also create standardized client or candidate folders automatically?
+A: Yes. The included folder provisioning blueprint generates clean numbered subfolder trees (such as 01_Briefs, 02_Submissions, 03_QA_Reviews) for every new candidate or client onboarding event.
+
+## Gmail-to-Sheets, Drive & Calendar Auto-Logger (gmail-logger)
+URL (EN): https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/
+URL (VI): https://docs.minhtilab.com/vi/tu-dong-luu-hoa-don-gmail-vao-sheets-drive/
+
+MinhTiLab Gmail Auto-Logger is a free interactive extraction workbench and quota-safe Google Apps Script generator that turns labeled Gmail threads into structured Google Sheets rows, organized YYYY/MM Google Drive attachment archives, and Google Calendar payment/arrival reminders without recurring Zapier or Make task bills. Built-in RFC Message-ID deduplication and 20-thread batch throttling prevent duplicate entries and Apps Script timeout errors.
+
+- **Polling & Quota Safety**: 5-minute time-driven trigger capped at MAX_THREADS_PER_RUN: 20 to stay well inside Google Apps Script quotas
+- **Zero-Duplicate Guarantee**: Strict RFC Message-ID ledger lookup before writing rows or saving attachments
+- **Drive Filing Structure**: Automatically creates /YYYY/YYYY-MM/ subfolders in Google Drive and stores clean clickable file URLs
+- **Calendar Sync**: Auto-pins invoice due dates or guest arrival dates onto Google Calendar
+- **1-Click In-RAM Pipeline**: Transfers extracted email rows directly into Batch Document Studio in browser RAM
+- **Subscription Savings**: $0/month self-hosted alternative to paid per-task Zapier / Make Gmail-to-Sheets zaps
+
+### Q: How does this Gmail-to-Sheets script avoid logging the same email thread twice?
+A: Every individual email carries a globally unique RFC Message-ID. Before appending to Google Sheets or saving a PDF to Drive, the poller checks an in-memory Set of logged Message-IDs and skips previously processed messages.
+
+### Q: Will a busy inbox hit the 6-minute Google Apps Script execution timeout?
+A: No. The generated poller processes a safe batch of 20 threads per 5-minute run and swaps the Gmail label once complete, draining large backlogs reliably across consecutive runs without timing out.
+
+### Q: Can I test my email parsing rules before installing the script in Gmail?
+A: Yes. Paste any sample supplier invoice, RFQ, or OTA booking confirmation into the live sandbox box on this page to verify extracted reference codes, currency totals, dates, and YYYY/MM Drive paths instantly.
+
+### Q: Can extracted bookings be turned immediately into confirmation PDFs or Word vouchers?
+A: Yes. Click the Pipe to Docs button on the toolbar to pass extracted Gmail records directly in browser RAM into Batch Document Studio and export formatted .docx or A4 PDF confirmations.

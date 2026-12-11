@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 10h16v2.8H8zm0 5h11v2.8H8zm0 5h14v2.8H8z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/assets/index-44Yya_9I.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-usEe6HGN.css">
+      <title>Free Multi-Warehouse BOM Inventory &amp; Kit Assembly Calculator | MinhTiLab AutoDocs</title>
+    <meta name="description" content="Track multi-location component stock, calculate buildable BOM kits, deduct SKUs atomically, trigger reorder POs, and export single-file .xlsx backups 100% locally." />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href="https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/" />
+    <link rel="alternate" hreflang="en" href="https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/" />
+    <link rel="alternate" hreflang="vi" href="https://docs.minhtilab.com/vi/quan-ly-kho-lap-rap-bom-da-kho/" />
+    <link rel="alternate" hreflang="x-default" href="https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Context" />
+    <link rel="api-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MinhTiLab AutoDocs" />
+    <meta property="og:title" content="Free Multi-Warehouse BOM Inventory &amp; Kit Assembly Calculator | MinhTiLab AutoDocs" />
+    <meta property="og:description" content="Track multi-location component stock, calculate buildable BOM kits, deduct SKUs atomically, trigger reorder POs, and export single-file .xlsx backups 100% locally." />
+    <meta property="og:url" content="https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free Multi-Warehouse BOM Inventory &amp; Kit Assembly Calculator | MinhTiLab AutoDocs" />
+    <meta name="twitter:description" content="Track multi-location component stock, calculate buildable BOM kits, deduct SKUs atomically, trigger reorder POs, and export single-file .xlsx backups 100% locally." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://minhtilab.com/#organization","name":"MinhTiLab","url":"https://minhtilab.com/","sameAs":["https://github.com/minhtilab","https://github.com/minhtilab/AutoDocs","https://minhtilab.com/","https://docs.minhtilab.com/","https://robot.minhtilab.com/"]},{"@type":"WebSite","@id":"https://docs.minhtilab.com/#website","url":"https://docs.minhtilab.com/","name":"MinhTiLab AutoDocs","publisher":{"@id":"https://minhtilab.com/#organization"},"inLanguage":["en","vi"]},{"@type":"SoftwareApplication","@id":"https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/#software","name":"Multi-Warehouse Bill of Materials (BOM) & Kit Inventory Cockpit","url":"https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/","inLanguage":"en","applicationCategory":"BusinessApplication","operatingSystem":"All (Local-First Web Browser RAM & IndexedDB + Google Workspace)","isPartOf":{"@id":"https://docs.minhtilab.com/#website"},"publisher":{"@id":"https://minhtilab.com/#organization"},"description":"Track multi-location component stock, calculate buildable BOM kits, deduct SKUs atomically, trigger reorder POs, and export single-file .xlsx backups 100% locally.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Storage & Privacy: Local Browser IndexedDB + Portable Single-File Excel (.xlsx) Backup (0 B Server Upload)","Multi-Location Support: Independent stock thresholds & buildable-kit math per warehouse hub (UK-MAN, US-CA, US-NJ)","BOM Kitting Logic: Bottleneck component detection, atomic multi-SKU deduction, immutable movement ledger","1-Click In-RAM Pipeline: Pipes low-stock SKU reorder rows directly into Batch Document Studio without file re-upload","Concurrency Protection (Tier 2): Google Apps Script V8 with LockService.getDocumentLock() preventing multi-staff race conditions","Cost Model: 100% Free Client-Side Cockpit • Zero Per-Seat SaaS Subscription"],"browserRequirements":"Modern HTML5 Browser with IndexedDB (0 Bytes Server Upload)"},{"@type":"FAQPage","@id":"https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/#faq","mainEntity":[{"@type":"Question","name":"How does the buildable kit calculator handle bottleneck BOM components?","acceptedAnswer":{"@type":"Answer","text":"For each selected warehouse, the engine divides every required SKU on-hand balance by its per-kit BOM quantity and takes the floor minimum, showing the exact number of complete kits ready to ship right now."}},{"@type":"Question","name":"Can I move my inventory ledger between computers without a cloud database?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click Export .XLSX at any time to save both your live Stock_Levels and Stock_Ledger tabs into one standard Excel workbook, then restore it on another browser or open it directly in Google Sheets."}},{"@type":"Question","name":"How does the Google Sheets Apps Script prevent two warehouse staff from overwriting stock?","acceptedAnswer":{"@type":"Answer","text":"The generated Tier 2 blueprint wraps every kit deduction inside LockService.getDocumentLock(), queuing concurrent edits safely and auto-drafting supplier Purchase Order emails in Gmail when stock drops below minimum."}},{"@type":"Question","name":"Can I turn low-stock alerts into formal Purchase Order Word/PDF documents?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use the 1-Click Pipe to Docs button on the toolbar to transfer all low-stock SKUs directly in browser RAM into the Batch Quote & PO Document Studio without exporting or uploading intermediate files."}}]}]}</script>
+  </head>
+  <body>
+    <div id="app"><main class="lp-container">
+    <article data-webmcp-tool="multi_warehouse_bom_cockpit">
+      <p><a href="/en/">← MinhTiLab AutoDocs</a></p>
+      <h1>Multi-Warehouse Bill of Materials (BOM) &amp; Kit Inventory Cockpit</h1>
+      <p class="lp-answer-box">MinhTiLab Multi-Warehouse BOM Cockpit is a free, zero-upload inventory assembly calculator built for hardware, e-commerce kitting, and wholesale distribution teams running multiple hubs without monthly Airtable or ERP per-seat fees. It computes real-time buildable kits per warehouse, deducts component SKUs atomically into an immutable IndexedDB movement ledger, pipes low-stock Purchase Orders directly into Batch Docs in RAM, and exports portable .xlsx snapshots.</p>
+      <h2>How It Works (3-Step Zero-Upload Pipeline)</h2>
+      <ol><li><strong>1. Select Hub &amp; Kit Recipe:</strong> Switch across regional hubs (e.g. UK-MAN, US-CA, US-NJ) or import your single-file .xlsx stock snapshot into local IndexedDB.</li><li><strong>2. Atomic BOM Deduction &amp; Alerts:</strong> Fulfill kit shipments to deduct multi-SKU BOM quantities simultaneously while monitoring min-threshold reorder alerts and movement audit logs.</li><li><strong>3. 1-Click PO Pipe, .XLSX &amp; LockService:</strong> Pipe low-stock supplier PO rows straight into Batch Docs in RAM, download a 1-file .xlsx backup, or deploy the Google Sheets LockService script.</li></ol>
+      <h2>Technical Specifications & Privacy Guarantees</h2>
+      <table class="data-table">
+        <thead><tr><th>Specification</th><th>Implementation</th></tr></thead>
+        <tbody><tr><td><strong>Storage &amp; Privacy</strong></td><td>Local Browser IndexedDB + Portable Single-File Excel (.xlsx) Backup (0 B Server Upload)</td></tr><tr><td><strong>Multi-Location Support</strong></td><td>Independent stock thresholds &amp; buildable-kit math per warehouse hub (UK-MAN, US-CA, US-NJ)</td></tr><tr><td><strong>BOM Kitting Logic</strong></td><td>Bottleneck component detection, atomic multi-SKU deduction, immutable movement ledger</td></tr><tr><td><strong>1-Click In-RAM Pipeline</strong></td><td>Pipes low-stock SKU reorder rows directly into Batch Document Studio without file re-upload</td></tr><tr><td><strong>Concurrency Protection (Tier 2)</strong></td><td>Google Apps Script V8 with LockService.getDocumentLock() preventing multi-staff race conditions</td></tr><tr><td><strong>Cost Model</strong></td><td>100% Free Client-Side Cockpit • Zero Per-Seat SaaS Subscription</td></tr></tbody>
+      </table>
+      <h2>AI Agent, Chrome WebMCP & Google Apps Script Discovery</h2>
+      <p>Registered via Chrome WebMCP and /.well-known/ai-catalog.json as multi_warehouse_bom_cockpit so AI operations agents can open multi-hub kitting simulations or chain low-stock PO generation.</p>
+      <h2>Frequently Asked Questions</h2>
+      <section><h3>How does the buildable kit calculator handle bottleneck BOM components?</h3><p>For each selected warehouse, the engine divides every required SKU on-hand balance by its per-kit BOM quantity and takes the floor minimum, showing the exact number of complete kits ready to ship right now.</p></section><section><h3>Can I move my inventory ledger between computers without a cloud database?</h3><p>Yes. Click Export .XLSX at any time to save both your live Stock_Levels and Stock_Ledger tabs into one standard Excel workbook, then restore it on another browser or open it directly in Google Sheets.</p></section><section><h3>How does the Google Sheets Apps Script prevent two warehouse staff from overwriting stock?</h3><p>The generated Tier 2 blueprint wraps every kit deduction inside LockService.getDocumentLock(), queuing concurrent edits safely and auto-drafting supplier Purchase Order emails in Gmail when stock drops below minimum.</p></section><section><h3>Can I turn low-stock alerts into formal Purchase Order Word/PDF documents?</h3><p>Yes. Use the 1-Click Pipe to Docs button on the toolbar to transfer all low-stock SKUs directly in browser RAM into the Batch Quote &amp; PO Document Studio without exporting or uploading intermediate files.</p></section>
+      <h2>Connected Modules (1-Click In-RAM Pipeline)</h2>
+      <ul><li><a href="/en/batch-docx-pdf-mail-merge/">Batch Quote, Contract &amp; Tour Voucher Studio</a></li><li><a href="/en/multi-warehouse-bom-inventory/">Multi-Warehouse Kit/BOM &amp; Supplier PO Cockpit</a></li><li><a href="/en/timed-google-drive-access/">Timed Google Drive Gatekeeper &amp; Folder Onboarding</a></li><li><a href="/en/gmail-to-google-sheets-automation/">Gmail-to-Sheets, Drive &amp; Calendar Auto-Logger</a></li></ul>
+    </article>
+  </main></div>
+    <div id="print-root" aria-hidden="true"></div>
+  </body>
+</html>

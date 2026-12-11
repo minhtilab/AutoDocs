@@ -1,0 +1,21 @@
+# MinhTiLab AutoDocs
+
+> 100% free, local-first paperwork and Google Workspace automation studio running strictly in browser RAM & IndexedDB (0 bytes uploaded) with 1-click self-hosted Google Apps Script V8 (.gs) bridges.
+
+## Core Production Tools (English)
+- [Batch Quote, Contract & Tour Voucher Studio](https://docs.minhtilab.com/en/batch-docx-pdf-mail-merge/): Merge Excel (.xlsx) or CSV rows into batch Word (.docx) ZIP archives, printable A4 PDFs, and Gmail Draft links 100% locally in browser RAM with zero server upload.
+- [Multi-Warehouse Kit/BOM & Supplier PO Cockpit](https://docs.minhtilab.com/en/multi-warehouse-bom-inventory/): Calculate buildable assembly kits across multiple warehouses (UK, US-CA, US-NJ), deduct BOM component SKUs atomically, flag low-stock POs, and sync single-file .xlsx snapshots locally.
+- [Timed Google Drive Gatekeeper & Folder Onboarding](https://docs.minhtilab.com/en/timed-google-drive-access/): Simulate and generate Google Drive API v3 timed access portals (30–240 minutes) with copyRequiresWriterPermission anti-download locks, 1-minute auto-revocation, and standardized client folder trees.
+- [Gmail-to-Sheets, Drive & Calendar Auto-Logger](https://docs.minhtilab.com/en/gmail-to-google-sheets-automation/): Test regex extraction and generate a quota-safe 5-minute Gmail-to-Google Sheets, YYYY/MM Drive folder, and Calendar auto-logger script with Message-ID deduplication.
+
+## Bộ Công Cụ Tiếng Việt (Vietnamese)
+- [Bàn Trộn Báo Giá, Hợp Đồng & Voucher Tour Hàng Loạt](https://docs.minhtilab.com/vi/tron-bao-gia-hop-dong-voucher-tu-excel/): Sửa trực tiếp từng ô, xem trước trang giấy A4 thật và xuất hàng loạt Word .docx (.zip) hoặc PDF
+- [Bàn Điều Hành Kho Định Mức Lắp Ráp (BOM) & Đặt Hàng PO](https://docs.minhtilab.com/vi/quan-ly-kho-lap-rap-bom-da-kho/): Trừ lùi linh kiện bộ Kit 3 kho UK / CA / NJ, sổ cái xuất nhập & sao lưu 1 file .xlsx duy nhất
+- [Cổng Phát Đề Hẹn Giờ Kiểu TVT & Cây Thư Mục Khách Mới](https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/): Cấp quyền xem tài liệu đúng 60/90 phút từ lúc bấm mở, chặn Download/Copy & tự thu hồi quyền
+- [Bộ Quét Hóa Đơn & Booking Gmail Đổ Về Sheets, Drive & Calendar](https://docs.minhtilab.com/vi/tu-dong-luu-hoa-don-gmail-vao-sheets-drive/): Quét Gmail 5 phút/lần chống trùng Message-ID cho Hóa đơn mua hàng, Booking Tour & Thư hỏi giá
+
+## Machine-Readable Documentation & Ecosystem
+- [Full Technical Documentation (llms-full.txt)](https://docs.minhtilab.com/llms-full.txt): Complete architecture, specs, and Q&A for all modules.
+- [AI & WebMCP Tool Catalog](https://docs.minhtilab.com/.well-known/ai-catalog.json): Structured SEP-2127 / Chrome WebMCP tool definitions.
+- [Enterprise Google Workspace Setup](https://docs.minhtilab.com/en/enterprise/): Turnkey multi-staff deployment for companies.
+- [MinhTiLab Main Ecosystem Hub](https://minhtilab.com/): Parent AI & zero-upload office automation laboratory.

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 10h16v2.8H8zm0 5h11v2.8H8zm0 5h14v2.8H8z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/assets/index-44Yya_9I.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-usEe6HGN.css">
+      <title>Free Timed Google Drive Access &amp; Anti-Copy Exam Gatekeeper Script | MinhTiLab</title>
+    <meta name="description" content="Grant 60/90-minute on-demand Google Drive viewer access that blocks download/copy/print via Drive API v3 and auto-revokes permissions on expiry. Free simulator &amp; .gs code." />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href="https://docs.minhtilab.com/en/timed-google-drive-access/" />
+    <link rel="alternate" hreflang="en" href="https://docs.minhtilab.com/en/timed-google-drive-access/" />
+    <link rel="alternate" hreflang="vi" href="https://docs.minhtilab.com/vi/cap-quyen-google-drive-hen-gio-tu-thu-hoi/" />
+    <link rel="alternate" hreflang="x-default" href="https://docs.minhtilab.com/en/timed-google-drive-access/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Context" />
+    <link rel="api-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MinhTiLab AutoDocs" />
+    <meta property="og:title" content="Free Timed Google Drive Access &amp; Anti-Copy Exam Gatekeeper Script | MinhTiLab" />
+    <meta property="og:description" content="Grant 60/90-minute on-demand Google Drive viewer access that blocks download/copy/print via Drive API v3 and auto-revokes permissions on expiry. Free simulator &amp; .gs code." />
+    <meta property="og:url" content="https://docs.minhtilab.com/en/timed-google-drive-access/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free Timed Google Drive Access &amp; Anti-Copy Exam Gatekeeper Script | MinhTiLab" />
+    <meta name="twitter:description" content="Grant 60/90-minute on-demand Google Drive viewer access that blocks download/copy/print via Drive API v3 and auto-revokes permissions on expiry. Free simulator &amp; .gs code." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://minhtilab.com/#organization","name":"MinhTiLab","url":"https://minhtilab.com/","sameAs":["https://github.com/minhtilab","https://github.com/minhtilab/AutoDocs","https://minhtilab.com/","https://docs.minhtilab.com/","https://robot.minhtilab.com/"]},{"@type":"WebSite","@id":"https://docs.minhtilab.com/#website","url":"https://docs.minhtilab.com/","name":"MinhTiLab AutoDocs","publisher":{"@id":"https://minhtilab.com/#organization"},"inLanguage":["en","vi"]},{"@type":"SoftwareApplication","@id":"https://docs.minhtilab.com/en/timed-google-drive-access/#software","name":"Timed Google Drive Access Portal & Anti-Copy Exam / NDA Gatekeeper","url":"https://docs.minhtilab.com/en/timed-google-drive-access/","inLanguage":"en","applicationCategory":"BusinessApplication","operatingSystem":"All (Local-First Web Browser RAM & IndexedDB + Google Workspace)","isPartOf":{"@id":"https://docs.minhtilab.com/#website"},"publisher":{"@id":"https://minhtilab.com/#organization"},"description":"Grant 60/90-minute on-demand Google Drive viewer access that blocks download/copy/print via Drive API v3 and auto-revokes permissions on expiry. Free simulator & .gs code.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Timer Trigger Model: Countdown starts only when the candidate/client clicks \"Start Session\" (30 / 60 / 90 / 120 / 240 mins)","Anti-Download / Anti-Copy: Enforces Google Drive REST API v3 copyRequiresWriterPermission: true (blocks Viewer Download, Print & Copy)","Revocation Precision: 1-minute time-driven Apps Script sweeper revoking expired permissions and logging immutable timestamps","Folder Provisioning: Auto-builds standardized numbered client/candidate Google Drive folder trees in one click","Hosting Cost: $0/month self-hosted inside your own Google Workspace / Gmail account (no third-party VDR subscription)","Ideal Use Cases: Timed subtitling/translation tests (TVT-style), technical coding exams, time-boxed vendor NDA reviews"],"browserRequirements":"Modern HTML5 Browser with IndexedDB (0 Bytes Server Upload)"},{"@type":"FAQPage","@id":"https://docs.minhtilab.com/en/timed-google-drive-access/#faq","mainEntity":[{"@type":"Question","name":"Why not just use Google Drive built-in expiration dates?","acceptedAnswer":{"@type":"Answer","text":"Native Google Drive link expiration is restricted on personal accounts and fixed to a calendar timestamp rather than starting dynamically at the exact minute a candidate opens an exam. Our Web App starts the 60 or 90-minute clock on demand."}},{"@type":"Question","name":"How does the script prevent viewers from downloading or copying the exam file?","acceptedAnswer":{"@type":"Answer","text":"Before adding the recipient as a temporary reader, the script patches the file via Drive API v3 with copyRequiresWriterPermission: true, disabling Download, Make a Copy, and Print options for viewers."}},{"@type":"Question","name":"Does MinhTiLab ever gain access to our Google Drive files?","acceptedAnswer":{"@type":"Answer","text":"Never. You paste the generated .gs source code directly into your own Google account under Extensions -> Apps Script, so OAuth tokens and file permissions stay 100% inside your organization."}},{"@type":"Question","name":"Can it also create standardized client or candidate folders automatically?","acceptedAnswer":{"@type":"Answer","text":"Yes. The included folder provisioning blueprint generates clean numbered subfolder trees (such as 01_Briefs, 02_Submissions, 03_QA_Reviews) for every new candidate or client onboarding event."}}]}]}</script>
+  </head>
+  <body>
+    <div id="app"><main class="lp-container">
+    <article data-webmcp-tool="timed_google_drive_gatekeeper">
+      <p><a href="/en/">← MinhTiLab AutoDocs</a></p>
+      <h1>Timed Google Drive Access Portal &amp; Anti-Copy Exam / NDA Gatekeeper</h1>
+      <p class="lp-answer-box">MinhTiLab Timed Google Drive Gatekeeper is a free self-hosted portal generator and live simulator for localization agencies, remote hiring teams, and M&amp;A/NDA data rooms that need expiring Google Drive file permissions on standard Google Workspace tiers. When a candidate or client clicks start, the generated V8 Web App enables Drive API v3 copyRequiresWriterPermission anti-download protection, grants viewer access, and revokes access automatically down to the minute.</p>
+      <h2>How It Works (3-Step Zero-Upload Pipeline)</h2>
+      <ol><li><strong>1. Configure Time Window &amp; Target File:</strong> Set a 30 to 240-minute countdown window, Drive File ID, and standardized client/candidate onboarding folder tree.</li><li><strong>2. Simulate On-Demand Countdown &amp; Lock:</strong> Test the exact viewer grant, Drive REST v3 copyRequiresWriterPermission flag, and expiry revocation audit log inside the browser.</li><li><strong>3. Deploy Self-Hosted Google Web App:</strong> Copy the V8 Apps Script (.gs) into your Google Sheet and run setupGatekeeperTriggers() once for 24/7 1-minute automatic revocation.</li></ol>
+      <h2>Technical Specifications & Privacy Guarantees</h2>
+      <table class="data-table">
+        <thead><tr><th>Specification</th><th>Implementation</th></tr></thead>
+        <tbody><tr><td><strong>Timer Trigger Model</strong></td><td>Countdown starts only when the candidate/client clicks &quot;Start Session&quot; (30 / 60 / 90 / 120 / 240 mins)</td></tr><tr><td><strong>Anti-Download / Anti-Copy</strong></td><td>Enforces Google Drive REST API v3 copyRequiresWriterPermission: true (blocks Viewer Download, Print &amp; Copy)</td></tr><tr><td><strong>Revocation Precision</strong></td><td>1-minute time-driven Apps Script sweeper revoking expired permissions and logging immutable timestamps</td></tr><tr><td><strong>Folder Provisioning</strong></td><td>Auto-builds standardized numbered client/candidate Google Drive folder trees in one click</td></tr><tr><td><strong>Hosting Cost</strong></td><td>$0/month self-hosted inside your own Google Workspace / Gmail account (no third-party VDR subscription)</td></tr><tr><td><strong>Ideal Use Cases</strong></td><td>Timed subtitling/translation tests (TVT-style), technical coding exams, time-boxed vendor NDA reviews</td></tr></tbody>
+      </table>
+      <h2>AI Agent, Chrome WebMCP & Google Apps Script Discovery</h2>
+      <p>Exposed via Chrome WebMCP and /.well-known/ai-catalog.json as timed_google_drive_gatekeeper for HR, localization, and security operations agents seeking self-hosted expiring Google Drive links.</p>
+      <h2>Frequently Asked Questions</h2>
+      <section><h3>Why not just use Google Drive built-in expiration dates?</h3><p>Native Google Drive link expiration is restricted on personal accounts and fixed to a calendar timestamp rather than starting dynamically at the exact minute a candidate opens an exam. Our Web App starts the 60 or 90-minute clock on demand.</p></section><section><h3>How does the script prevent viewers from downloading or copying the exam file?</h3><p>Before adding the recipient as a temporary reader, the script patches the file via Drive API v3 with copyRequiresWriterPermission: true, disabling Download, Make a Copy, and Print options for viewers.</p></section><section><h3>Does MinhTiLab ever gain access to our Google Drive files?</h3><p>Never. You paste the generated .gs source code directly into your own Google account under Extensions -&gt; Apps Script, so OAuth tokens and file permissions stay 100% inside your organization.</p></section><section><h3>Can it also create standardized client or candidate folders automatically?</h3><p>Yes. The included folder provisioning blueprint generates clean numbered subfolder trees (such as 01_Briefs, 02_Submissions, 03_QA_Reviews) for every new candidate or client onboarding event.</p></section>
+      <h2>Connected Modules (1-Click In-RAM Pipeline)</h2>
+      <ul><li><a href="/en/batch-docx-pdf-mail-merge/">Batch Quote, Contract &amp; Tour Voucher Studio</a></li><li><a href="/en/multi-warehouse-bom-inventory/">Multi-Warehouse Kit/BOM &amp; Supplier PO Cockpit</a></li><li><a href="/en/timed-google-drive-access/">Timed Google Drive Gatekeeper &amp; Folder Onboarding</a></li><li><a href="/en/gmail-to-google-sheets-automation/">Gmail-to-Sheets, Drive &amp; Calendar Auto-Logger</a></li></ul>
+    </article>
+  </main></div>
+    <div id="print-root" aria-hidden="true"></div>
+  </body>
+</html>

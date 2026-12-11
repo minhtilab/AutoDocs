@@ -1,0 +1,1 @@
+const o=new Map;function u({targetPluginId:e,sourcePluginId:n,label:l,rows:i=[],preset:t=""}){o.set(e,{sourcePluginId:n||"unknown",label:l||"In-RAM Pipeline",rows:structuredClone(i),preset:t,timestamp:Date.now()})}function a(e){const n=o.get(e)||null;return n&&o.delete(e),n}export{a as c,u as p};

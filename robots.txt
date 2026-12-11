@@ -1,0 +1,54 @@
+# MinhTiLab GEO Standard v2.0 — AI Search, Answer Engines & Web Crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /*?
+
+User-agent: Bingbot
+Allow: /
+Disallow: /*?
+
+User-agent: Applebot
+Allow: /
+Disallow: /*?
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /*?
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /*?
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /*?
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /*?
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /*?
+
+User-agent: Claude-User
+Allow: /
+Disallow: /*?
+
+User-agent: GPTBot
+Allow: /
+Disallow: /*?
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /*?
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /*?
+
+User-agent: *
+Allow: /
+Disallow: /*?
+
+Sitemap: https://docs.minhtilab.com/sitemap.xml
