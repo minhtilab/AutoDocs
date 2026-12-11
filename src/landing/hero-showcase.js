@@ -1,3 +1,4 @@
+import { brandChipEl } from '../core/brand-icons.js';
 import { iconEl } from '../core/icons.js';
 import { getLang } from '../core/i18n.js';
 import { navigateToPlugin } from '../core/router.js';
@@ -9,100 +10,69 @@ const SCENARIOS = [
     id: 'quotes',
     pluginId: 'batch-docs',
     preset: 'b2b-quotes',
-    tab: { en: '01. Quotes & Contracts', vi: '01. Báo Giá & Hợp Đồng' },
-    winTitle: 'AutoDocs Studio — Q4 B2B Commercial Quotes (4 Records)',
-    rows: [
-      ['QT-104', 'Oliver Bennett • Apex UK', '3-Warehouse BOM Sync', 'GBP 1,850.00', 'Ready (.DOCX + PDF)'],
-      ['QT-105', 'Claire Reynolds • Pacific AU', 'Gmail AP Invoice Parser', 'AUD 2,400.00', 'Ready (.DOCX + PDF)'],
-      ['QT-106', 'Markus Weber • Nordic GmbH', 'Multi-Vendor RFQ Audit', 'EUR 1,450.00', 'Ready (.DOCX + PDF)'],
+    icon: 'docs',
+    tab: { en: 'Quotes & Contracts', vi: 'Báo Giá & Hợp Đồng' },
+    winTitle: 'MinhTiLab Studio — Batch Word .DOCX & PDF Quotation Engine',
+    apps: ['excel', 'word', 'pdf', 'gmail'],
+    items: [
+      { id: 'QT-104', party: 'Apex Fulfilment Ltd (UK)', sub: '3-Warehouse BOM Sync + PO Pipeline', val: 'GBP 1,850.00', date: '2026-12-28', note: 'Includes Google Sheets LockService ledger + 30-day warranty.' },
+      { id: 'QT-105', party: 'Pacific ColdChain Pty (AU)', sub: 'Automated Gmail AP Invoice Parser', val: 'AUD 2,400.00', date: '2026-12-30', note: '100% self-hosted inside client Google Workspace.' },
+      { id: 'QT-106', party: 'Nordic Precision GmbH (DE)', sub: 'Multi-Vendor RFQ Price Audit', val: 'EUR 1,450.00', date: '2026-12-29', note: 'Zero monthly per-seat SaaS subscription fees.' },
     ],
-    floatLeft: {
-      tag: 'INPUT -> OUTPUT',
-      title: { en: 'Excel/CSV -> .DOCX ZIP in 1.8s', vi: 'Excel/CSV -> .DOCX ZIP trong 1.8s' },
-      desc: { en: 'Edit inline on live A4 paper before exporting.', vi: 'Sửa trực tiếp trên tờ A4 trước khi xuất file.' },
-    },
-    floatRight: {
-      tag: 'GOOGLE BRIDGE',
-      title: { en: 'Auto Gmail Draft + Drive Folder', vi: 'Tự tạo Gmail Draft + Lưu Drive' },
-      desc: { en: '0 bytes uploaded to external servers.', vi: '0 byte dữ liệu gửi ra máy chủ ngoài.' },
-    },
   },
   {
     id: 'tour',
     pluginId: 'batch-docs',
     preset: 'tour-dmc',
-    tab: { en: '02. Tour & DMC Vouchers', vi: '02. Voucher Điều Hành Tour' },
-    winTitle: 'AutoDocs Studio — Inbound DMC Hotel & Transport Vouchers',
-    rows: [
-      ['VCH-8821', 'Dupont Family (08 Pax)', 'Ha Long Emerald Cruise • 4 Twin', '2027-01-14', 'Prepaid by DMC'],
-      ['VCH-8822', 'Dupont Family (08 Pax)', 'Trang An 16-Seater Limousine', '2027-01-15', 'DMC Ledger'],
-      ['VCH-8904', 'Morrison Couple (02 Pax)', 'Hoi An Heritage Resort • 3N', '2027-01-18', 'Prepaid by DMC'],
+    icon: 'docs',
+    tab: { en: 'Tour & DMC Vouchers', vi: 'Voucher Điều Hành Tour' },
+    winTitle: 'MinhTiLab Studio — Inbound Tour Hotel, Cruise & Car Vouchers',
+    apps: ['sheets', 'docs', 'calendar', 'gmail'],
+    items: [
+      { id: 'VCH-8821', party: 'Dupont Family (08 Pax)', sub: 'Ha Long Emerald Cruise • 4 Twin Balcony', val: 'Prepaid DMC', date: '2027-01-14', note: 'Full Board (B/L/D). 02 vegetarian guests. Pier pickup 11:45.' },
+      { id: 'VCH-8822', party: 'Dupont Family (08 Pax)', sub: 'Trang An 16-Seater Luxury Limousine', val: 'Monthly Account', date: '2027-01-15', note: 'Ha Long Pier -> Ninh Binh -> Noi Bai Airport. Welcome board.' },
+      { id: 'VCH-8904', party: 'Morrison Couple (02 Pax)', sub: 'Hoi An Heritage Resort • Riverfront Suite', val: 'Prepaid DMC', date: '2027-01-18', note: 'Flight VN183 lands 14:10. Honeymoon room setup confirmed.' },
     ],
-    floatLeft: {
-      tag: 'DMC OPERATIONS',
-      title: { en: 'Batch Hotel, Car & Guide Vouchers', vi: 'Xuất loạt Phiếu Khách sạn & Xe' },
-      desc: { en: 'Hides confidential cost margins automatically.', vi: 'Tách phiếu nhà cung cấp không lộ giá vốn.' },
-    },
-    floatRight: {
-      tag: 'CALENDAR SYNC',
-      title: { en: 'Pins Departure Dates to Calendar', vi: 'Tự ghim ngày đón khách lên Lịch' },
-      desc: { en: 'Pairs seamlessly with tour.minhtilab.com.', vi: 'Kết nối mượt với tour.minhtilab.com.' },
-    },
   },
   {
     id: 'bom',
     pluginId: 'bom-cockpit',
     preset: 'uk-ca-nj',
-    tab: { en: '03. Multi-Hub BOM Stock', vi: '03. Kho Lắp Ráp BOM Đa Kho' },
-    winTitle: 'AutoDocs Studio — 3-Warehouse Kit Assembly (UK / US-CA / US-NJ)',
-    rows: [
-      ['BOX-FRAME-A', 'Extruded Aluminum Frame', 'UK-MAN: 9 units', 'Min: 10', 'Low -> Draft PO (+40)'],
-      ['BOX-PANEL-B', 'Acoustic Side Panel Pair', 'UK-MAN: 19 units', 'Min: 20', 'Low -> Draft PO (+60)'],
-      ['BOX-PSU-UKUS', 'Dual-Voltage 24V PSU', 'UK-MAN: 13 units', 'Min: 12', 'Healthy'],
+    icon: 'boxes',
+    tab: { en: '3-Hub BOM Inventory', vi: 'Kho Lắp Ráp BOM Đa Kho' },
+    winTitle: 'MinhTiLab Studio — Multi-Warehouse Kit BOM (UK / US-CA / US-NJ)',
+    apps: ['excel', 'sheets', 'gmail'],
+    items: [
+      { id: 'BOX-FRAME-A', party: 'Extruded Aluminum Main Frame', sub: 'UK-MAN Hub • 1x per Pro Rack Kit', val: '9 On Hand (LOW)', date: 'Min: 10', note: 'Auto-triggers Supplier PO Gmail Draft (+40 units @ $68).' },
+      { id: 'BOX-PANEL-B', party: 'Acoustic Side Panel Pair', sub: 'US-CA Hub • 2x per Pro Rack Kit', val: '25 On Hand (OK)', date: 'Min: 20', note: 'Immutable Stock Movement Ledger persisted in IndexedDB.' },
+      { id: 'BOX-PSU-24V', party: 'Dual-Voltage Industrial PSU', sub: 'US-NJ Hub • 1x per Pro Rack Kit', val: '19 On Hand (OK)', date: 'Min: 12', note: '1-click single-file .XLSX warehouse backup & restore.' },
     ],
-    floatLeft: {
-      tag: 'KIT DEDUCTION',
-      title: { en: 'Sell 1 Kit -> Deducts 5 Child SKUs', vi: 'Xuất 1 Bộ Kit -> Tự trừ 5 linh kiện' },
-      desc: { en: 'Full .XLSX single-file backup & restore.', vi: 'Sao lưu toàn bộ kho chỉ bằng 1 file .XLSX.' },
-    },
-    floatRight: {
-      tag: 'CONCURRENCY SAFE',
-      title: { en: 'Sheets LockService + Supplier PO', vi: 'Khóa LockService + Tự soạn thư PO' },
-      desc: { en: 'Replaces costly per-seat inventory SaaS.', vi: 'Thay thế hoàn toàn phần mềm kho thuê bao.' },
-    },
   },
   {
     id: 'google',
     pluginId: 'drive-gatekeeper',
     preset: 'tvt-exam',
-    tab: { en: '04. Timed Drive & Gmail', vi: '04. Khóa Đề Drive & Quét Gmail' },
-    winTitle: 'AutoDocs Studio — Timed Drive Gatekeeper & 5-Min Gmail Poller',
-    rows: [
-      ['GATE-60M', 'linguist.5917@candidate.com', 'Drive API v3 No-Copy Lock', '60 Mins', 'Auto-Revoke Armed'],
-      ['INV-8841', 'billing@powercore.com', '/2026/12/INV-8841.pdf', 'USD 2,100', 'Logged + Calendar Pin'],
-      ['BR-77510', 'bookings@viator-ota.com', '/2026/12/Manifest.pdf', 'USD 1,980', 'Message-ID Deduped'],
+    icon: 'shield',
+    tab: { en: 'Timed Drive & Gmail', vi: 'Khóa Đề Drive & Quét Gmail' },
+    winTitle: 'MinhTiLab Studio — Drive API v3 Timed Lock & 5-Min Gmail Poller',
+    apps: ['drive', 'gmail', 'sheets', 'calendar'],
+    items: [
+      { id: 'GATE-60M', party: 'TVT Localization Exam #5917', sub: 'Drive API v3 copyRequiresWriterPermission', val: '60m Active Lock', date: '1-Min Sweeper', note: 'Blocks Viewer Download/Print/Copy & auto-revokes at 00:00.' },
+      { id: 'INV-8841', party: 'PowerCore Supplier Invoice PDF', sub: 'Gmail Label Poller -> /2026/12/ Drive', val: 'USD 2,100.00', date: 'Due 2026-12-25', note: 'Message-ID deduplicated -> Logged to Sheets + Calendar reminder.' },
     ],
-    floatLeft: {
-      tag: 'DRIVE API V3',
-      title: { en: 'Blocks Viewer Copy / Download', vi: 'Khóa cứng nút Tải / Copy đề thi' },
-      desc: { en: '1-minute precision expiry sweeper.', vi: 'Tự động thu hồi quyền chính xác từng phút.' },
-    },
-    floatRight: {
-      tag: 'GMAIL AUTOMATION',
-      title: { en: 'Quota-Safe 5-Min Inbox Poller', vi: 'Quét Hóa đơn Gmail 5 phút/lần' },
-      desc: { en: 'Archives PDFs by YYYY-MM + logs Sheets.', vi: 'Lưu PDF theo Năm-Tháng & ghi Google Sheets.' },
-    },
   },
 ];
 
 export function renderHeroShowcase() {
-  let activeIdx = 0;
+  let tabIdx = 0;
+  let rowIdx = 0;
   const wrap = el('div');
 
   function paint() {
     const lang = getLang();
     const L = LANDING_COPY[lang];
-    const cur = SCENARIOS[activeIdx];
+    const cur = SCENARIOS[tabIdx];
+    const rec = cur.items[rowIdx] || cur.items[0];
     wrap.innerHTML = '';
 
     const tabs = el(
@@ -111,57 +81,82 @@ export function renderHeroShowcase() {
       SCENARIOS.map((s, idx) =>
         el('button', {
           type: 'button',
-          className: `lp-tab-btn ${idx === activeIdx ? 'active' : ''}`,
+          className: `lp-tab-btn ${idx === tabIdx ? 'active' : ''}`,
           text: s.tab[lang],
-          onClick: () => { activeIdx = idx; paint(); },
+          onClick: () => { tabIdx = idx; rowIdx = 0; paint(); },
         })
       )
     );
 
-    const win = el('div', { className: 'lp-window' }, [
-      el('div', { className: 'lp-win-bar' }, [
-        el('div', { className: 'lp-win-dots' }, [el('span'), el('span'), el('span')]),
-        el('span', { style: 'font-weight:600;', text: cur.winTitle }),
-        el('span', { className: 'badge ok', text: 'Local RAM • 0 B' }),
-      ]),
-      el('div', { className: 'lp-win-body' }, [
-        el('div', { className: 'table-wrap', style: 'margin-bottom:14px;' }, [
-          el('table', { className: 'data-table' }, [
-            el('tbody', {}, cur.rows.map((r) =>
-              el('tr', {}, [
-                el('td', { className: 'nowrap', style: 'font-family:var(--font-mono);font-weight:700;color:var(--accent);', text: r[0] }),
-                el('td', { style: 'font-weight:600;', text: r[1] }),
-                el('td', { style: 'color:var(--text-muted);', text: r[2] }),
-                el('td', { className: 'nowrap', style: 'font-weight:600;', text: r[3] }),
-                el('td', { className: 'nowrap' }, [el('span', { className: `badge ${r[4].startsWith('Low') ? 'rose' : 'ok'}`, text: r[4] })]),
-              ])
-            )),
+    const mockRail = el('div', { className: 'lp-mock-rail' }, [
+      el('div', { style: 'width:30px;height:30px;border-radius:8px;background:#2563eb;color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center;', text: 'MT' }),
+      ...['docs', 'boxes', 'shield', 'mail'].map((ic, i) =>
+        el('div', {
+          style: `width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:${i === tabIdx ? '#fff' : '#a1a1aa'};background:${i === tabIdx ? 'rgba(37,99,235,0.9)' : 'transparent'};`,
+        }, [iconEl(ic, 16)])
+      ),
+    ]);
+
+    const mockList = el(
+      'div',
+      { className: 'lp-mock-list' },
+      cur.items.map((item, idx) =>
+        el(
+          'div',
+          {
+            className: `lp-mock-row ${idx === rowIdx ? 'active' : ''}`,
+            onClick: () => { rowIdx = idx; paint(); },
+          },
+          [
+            el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;' }, [
+              el('span', { style: 'font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--accent);', text: item.id }),
+              el('span', { className: `badge ${item.val.includes('LOW') ? 'rose' : 'ok'}`, text: item.val }),
+            ]),
+            el('div', { style: 'font-weight:700;font-size:12.5px;', text: item.party }),
+            el('div', { style: 'font-size:11.5px;color:var(--text-muted);', text: item.sub }),
+          ]
+        )
+      )
+    );
+
+    const mockPaper = el('div', { className: 'lp-mock-preview' }, [
+      el('div', {}, [
+        el('div', { style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border-hairline);margin-bottom:14px;' }, [
+          el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, cur.apps.map((a) => brandChipEl(a))),
+          el('span', { className: 'badge ok', text: '0 B Server Upload' }),
+        ]),
+        el('div', { style: 'padding:16px 18px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-subtle);' }, [
+          el('div', { style: 'display:flex;justify-content:space-between;margin-bottom:8px;' }, [
+            el('strong', { style: 'font-size:15px;', text: rec.party }),
+            el('span', { style: 'font-family:var(--font-mono);font-weight:700;color:var(--accent);', text: rec.id }),
           ]),
+          el('div', { style: 'font-size:13px;font-weight:600;margin-bottom:6px;', text: `${rec.sub}  •  ${rec.date}` }),
+          el('div', { style: 'font-size:12.5px;color:var(--text-muted);', text: rec.note }),
         ]),
-        el('div', { style: 'display:flex;justify-content:flex-end;' }, [
-          iconBtn({
-            icon: 'play',
-            label: L.tryScenario,
-            className: 'btn sm primary',
-            onClick: () => navigateToPlugin(cur.pluginId, { preset: cur.preset }),
-          }),
-        ]),
+      ]),
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:8px;' }, [
+        el('span', { style: 'font-size:11.5px;color:var(--text-muted);', text: lang === 'vi' ? 'Bấm vào từng dòng bên trái để xem thử' : 'Click any record on the left to inspect live' }),
+        iconBtn({
+          icon: 'play',
+          label: L.tryScenario,
+          className: 'btn sm primary',
+          onClick: () => navigateToPlugin(cur.pluginId, { preset: cur.preset }),
+        }),
       ]),
     ]);
 
-    const floatL = el('div', { className: 'lp-float-card lp-float-left' }, [
-      el('div', { style: 'font-size:10px;font-weight:700;color:var(--accent);margin-bottom:3px;', text: cur.floatLeft.tag }),
-      el('div', { style: 'font-weight:700;margin-bottom:2px;', text: cur.floatLeft.title[lang] }),
-      el('div', { style: 'color:var(--text-muted);', text: cur.floatLeft.desc[lang] }),
+    const win = el('div', { className: 'lp-glass-bezel' }, [
+      el('div', { className: 'lp-window' }, [
+        el('div', { className: 'lp-win-bar' }, [
+          el('div', { className: 'lp-win-dots' }, [el('span'), el('span'), el('span')]),
+          el('span', { style: 'font-weight:600;', text: cur.winTitle }),
+          el('span', { style: 'font-family:var(--font-mono);font-size:11px;', text: 'RAM / IndexedDB' }),
+        ]),
+        el('div', { className: 'lp-studio-mock' }, [mockRail, mockList, mockPaper]),
+      ]),
     ]);
 
-    const floatR = el('div', { className: 'lp-float-card lp-float-right' }, [
-      el('div', { style: 'font-size:10px;font-weight:700;color:#16a34a;margin-bottom:3px;', text: cur.floatRight.tag }),
-      el('div', { style: 'font-weight:700;margin-bottom:2px;', text: cur.floatRight.title[lang] }),
-      el('div', { style: 'color:var(--text-muted);', text: cur.floatRight.desc[lang] }),
-    ]);
-
-    wrap.append(tabs, el('div', { className: 'lp-showcase-stage' }, [win, floatL, floatR]));
+    wrap.append(tabs, el('div', { className: 'lp-showcase-stage' }, [win]));
   }
 
   paint();

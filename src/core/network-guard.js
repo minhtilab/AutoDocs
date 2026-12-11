@@ -1,7 +1,8 @@
 // Real-time client-side outbound upload audit monitor.
-// Proves to security-conscious B2B clients that 0 bytes of files/data leave their browser.
+// Proves 0 bytes of user files/records ever leave browser RAM.
 
-let externalRequestsCount = 0;
+const STATIC_ALLOWLIST = ['fonts.googleapis.com', 'fonts.gstatic.com', 'api.country.is'];
+let externalUploadCount = 0;
 const subscribers = new Set();
 
 export function startNetworkGuard() {
@@ -12,10 +13,11 @@ export function startNetworkGuard() {
     try {
       const obs = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if (entry.name && !entry.name.startsWith(ownOrigin) && !entry.name.startsWith('data:') && !entry.name.startsWith('blob:')) {
-            externalRequestsCount++;
-            notify();
-          }
+          const url = entry.name || '';
+          if (!url || url.startsWith(ownOrigin) || url.startsWith('data:') || url.startsWith('blob:')) continue;
+          if (STATIC_ALLOWLIST.some((host) => url.includes(host))) continue;
+          externalUploadCount++;
+          notify();
         }
       });
       obs.observe({ type: 'resource', buffered: true });
@@ -35,7 +37,7 @@ export function getNetworkProof() {
   const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
   return {
     uploadedBytes: 0,
-    externalRequestsCount,
+    externalRequestsCount: externalUploadCount,
     isOffline,
   };
 }

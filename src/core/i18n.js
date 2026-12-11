@@ -1,4 +1,6 @@
 const STORAGE_KEY = 'minhtilab_docs_lang';
+const MANUAL_KEY = 'minhtilab_docs_lang_manual';
+const GEO_CACHE_KEY = 'minhtilab_ip_country';
 
 const DICT = {
   en: {
@@ -18,11 +20,10 @@ const DICT = {
     renamePrompt: 'Rename session:',
     folderPrompt: 'New folder name:',
     footerNote: '100% client-side RAM/IndexedDB • Need custom multi-staff Google Workspace setup?',
-    copyBrief: 'Request Custom Setup',
+    copyBrief: 'For Companies',
     tourAi: 'Tour Tariff AI',
     briefCopied: 'Copied custom setup inquiry template.',
     mobileFolders: 'Folders',
-    // Docs plugin
     importExcel: 'Import .XLSX/.CSV',
     wordTpl: 'Custom .DOCX',
     addRow: 'Add Row',
@@ -37,7 +38,6 @@ const DICT = {
     colParty: 'Client / Group',
     colPartner: 'Company / Supplier',
     colTotal: 'Amount / Status',
-    // BOM plugin
     hub: 'Warehouse',
     buildable: 'Buildable Kits',
     lowSkus: 'Hub Alerts',
@@ -53,7 +53,6 @@ const DICT = {
     draftPo: 'Draft PO',
     stockTitle: 'Component Stock',
     ledgerTitle: 'Movement Ledger',
-    // Gate plugin
     portalName: 'Portal Name',
     windowMins: 'Time Limit',
     recipient: 'Recipient Email',
@@ -64,7 +63,6 @@ const DICT = {
     folderTree: 'Auto Client Folder Tree',
     clientName: 'Client / Candidate',
     driveFileId: 'Protected Drive File ID',
-    // Gmail plugin
     gmailFilter: 'Gmail Filter Query',
     sampleBody: 'Sample Email Body (Edit to Test)',
     testDedupe: 'Simulate 2nd Poll (Dedupe)',
@@ -89,12 +87,11 @@ const DICT = {
     copiedScript: 'Đã copy mã Apps Script.',
     renamePrompt: 'Đổi tên phiên:',
     folderPrompt: 'Tên thư mục mới:',
-    footerNote: 'Chạy 100% trên RAM máy bạn • Cần nối tự động đa nhân sự Google Workspace?',
-    copyBrief: 'Đặt Gói Cài Đặt Riêng',
+    footerNote: 'Chạy 100% trên RAM máy bạn • Cần nối tự động đa nhân sự cho công ty?',
+    copyBrief: 'Cho Doanh Nghiệp',
     tourAi: 'Báo Giá Tour AI',
     briefCopied: 'Đã copy mẫu yêu cầu triển khai.',
     mobileFolders: 'Thư mục',
-    // Docs plugin
     importExcel: 'Nạp .XLSX/.CSV',
     wordTpl: 'Mẫu .DOCX riêng',
     addRow: 'Thêm dòng',
@@ -109,7 +106,6 @@ const DICT = {
     colParty: 'Khách / Đoàn',
     colPartner: 'Công ty / Đối tác',
     colTotal: 'Giá trị / Trạng thái',
-    // BOM plugin
     hub: 'Kho xuất',
     buildable: 'Bộ Kit lắp được',
     lowSkus: 'Cảnh báo tại kho',
@@ -125,7 +121,6 @@ const DICT = {
     draftPo: 'Tạo PO',
     stockTitle: 'Tồn kho linh kiện',
     ledgerTitle: 'Nhật ký xuất nhập',
-    // Gate plugin
     portalName: 'Tên cổng phát đề',
     windowMins: 'Thời lượng mở',
     recipient: 'Email người nhận',
@@ -136,7 +131,6 @@ const DICT = {
     folderTree: 'Cây thư mục chuẩn hóa',
     clientName: 'Tên khách / Ứng viên',
     driveFileId: 'ID File Google Drive cần khóa',
-    // Gmail plugin
     gmailFilter: 'Câu lệnh lọc Gmail',
     sampleBody: 'Nội dung Email thử nghiệm (Sửa để test)',
     testDedupe: 'Chạy quét lần 2 (Test chống trùng)',
@@ -147,25 +141,53 @@ const DICT = {
   },
 };
 
-let currentLang = 'en';
-try {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved === 'en' || saved === 'vi') currentLang = saved;
-} catch (_) {}
+function detectInitialLangSync() {
+  try {
+    if (localStorage.getItem(MANUAL_KEY) === '1') {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'en' || saved === 'vi') return saved;
+    }
+    const cachedCountry = sessionStorage.getItem(GEO_CACHE_KEY);
+    if (cachedCountry) return cachedCountry === 'VN' ? 'vi' : 'en';
 
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz === 'Asia/Ho_Chi_Minh' || tz === 'Asia/Saigon') return 'vi';
+  } catch (_) {}
+  return 'en';
+}
+
+let currentLang = detectInitialLangSync();
 const listeners = new Set();
 
 export function getLang() {
   return currentLang;
 }
 
-export function setLang(next) {
+export function setLang(next, isManual = true) {
   if (next !== 'en' && next !== 'vi') return;
+  const changed = currentLang !== next;
   currentLang = next;
   try {
     localStorage.setItem(STORAGE_KEY, next);
+    if (isManual) localStorage.setItem(MANUAL_KEY, '1');
   } catch (_) {}
-  listeners.forEach((fn) => fn(currentLang));
+  if (changed) listeners.forEach((fn) => fn(currentLang));
+}
+
+// Auto-detect EN / VI by real IP country (VN -> VI, International -> EN) unless user manually chose
+export async function detectGeoIpLanguage() {
+  try {
+    if (localStorage.getItem(MANUAL_KEY) === '1') return;
+    if (sessionStorage.getItem(GEO_CACHE_KEY)) return;
+    const res = await fetch('https://api.country.is/', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const country = String(data?.country || '').toUpperCase();
+    if (country) {
+      sessionStorage.setItem(GEO_CACHE_KEY, country);
+      setLang(country === 'VN' ? 'vi' : 'en', false);
+    }
+  } catch (_) {}
 }
 
 export function onLangChange(fn) {

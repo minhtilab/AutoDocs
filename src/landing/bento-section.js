@@ -1,3 +1,4 @@
+import { brandChipEl } from '../core/brand-icons.js';
 import { iconEl } from '../core/icons.js';
 import { getLang, pick } from '../core/i18n.js';
 import { listPlugins } from '../core/registry.js';
@@ -10,53 +11,83 @@ export function renderBentoAndTools() {
   const L = LANDING_COPY[lang];
   const plugins = listPlugins();
 
-  const googleNodes = ['Gmail Inbox', 'Google Sheets', 'Google Docs / PDF', 'Drive Folder Tree', 'Google Calendar', 'Gmail Drafts'];
-
   const bentoHead = el('div', { className: 'lp-section-head', id: 'lp-google' }, [
     el('h2', { text: L.bentoHeading }),
     el('p', { text: L.bentoSub }),
   ]);
 
+  // Rich Visual Micro-UI inside Bento Card 1 (Google Workspace Pipeline + Mini Terminal)
+  const googleVisual = el('div', { className: 'lp-bento-visual' }, [
+    el('div', { style: 'display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;' }, [
+      brandChipEl('gmail'),
+      brandChipEl('sheets'),
+      brandChipEl('docs'),
+      brandChipEl('drive'),
+      brandChipEl('calendar'),
+    ]),
+    el('div', {
+      style: 'background:#0f172a;color:#38bdf8;padding:9px 12px;border-radius:8px;font-family:var(--font-mono);font-size:11.5px;',
+      text: 'GmailApp.createDraft(clientEmail, subject, body, { attachments: [pdfBlob] });',
+    }),
+  ]);
+
+  // Rich Visual Micro-UI inside Bento Card 2 (F12 Network 0.00 KB Meter)
+  const privacyVisual = el('div', { className: 'lp-bento-visual' }, [
+    el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;' }, [
+      el('span', { style: 'font-family:var(--font-mono);font-size:11px;font-weight:700;', text: 'F12 -> Network -> Fetch/XHR' }),
+      el('span', { className: 'badge ok', text: 'OFFLINE READY' }),
+    ]),
+    el('div', { style: 'font-size:24px;font-weight:800;color:#16a34a;font-family:var(--font-mono);', text: '0.00 KB Uploaded' }),
+  ]);
+
+  // Rich Visual Micro-UI inside Bento Card 3 (Folders + Live A4 Paper)
+  const folderVisual = el('div', { className: 'lp-bento-visual', style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [
+    brandChipEl('excel', 'Quotes_Q4.xlsx'),
+    brandChipEl('word', 'Contract_Tpl.docx'),
+    brandChipEl('pdf', 'ZIP + A4 Print'),
+  ]);
+
+  // Rich Visual Micro-UI inside Bento Card 4 (Tour AI Sister Hub)
+  const tourVisual = el('div', { className: 'lp-bento-visual', style: 'display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;' }, [
+    el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
+      brandChipEl('pdf', '15p Hotel Tariff.pdf'),
+      brandChipEl('sheets', 'EN/VI/FR Quote'),
+    ]),
+    el(
+      'a',
+      { className: 'btn sm primary', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener' },
+      [iconEl('external', 13), el('span', { text: 'tour.minhtilab.com' })]
+    ),
+  ]);
+
   const bentoGrid = el('div', { className: 'lp-bento-grid' }, [
-    el('div', { className: 'lp-bento-card lp-span-8' }, [
+    el('div', { className: 'lp-bento-card lp-span-7' }, [
       el('div', {}, [
-        el('span', { className: 'badge ok', text: 'Google Apps Script V8 • Self-Hosted' }),
-        el('h3', { style: 'margin:10px 0 6px;font-size:18px;', text: L.b1Title }),
+        el('h3', { style: 'margin:0 0 6px;font-size:19px;', text: L.b1Title }),
         el('p', { style: 'margin:0;color:var(--text-muted);font-size:13.5px;', text: L.b1Desc }),
       ]),
-      el(
-        'div',
-        { className: 'lp-flow-pills' },
-        googleNodes.map((n) => el('span', { className: 'lp-flow-node', text: n }))
-      ),
+      googleVisual,
     ]),
-    el('div', { className: 'lp-bento-card lp-span-4' }, [
+    el('div', { className: 'lp-bento-card lp-span-5' }, [
       el('div', {}, [
-        el('span', { className: 'badge', text: 'RAM + IndexedDB' }),
-        el('h3', { style: 'margin:10px 0 6px;font-size:17px;', text: L.b2Title }),
+        el('h3', { style: 'margin:0 0 6px;font-size:19px;', text: L.b2Title }),
         el('p', { style: 'margin:0;color:var(--text-muted);font-size:13.5px;', text: L.b2Desc }),
       ]),
+      privacyVisual,
     ]),
-    el('div', { className: 'lp-bento-card lp-span-6' }, [
+    el('div', { className: 'lp-bento-card lp-span-5' }, [
       el('div', {}, [
-        el('span', { className: 'badge', text: 'Persistent Sessions' }),
-        el('h3', { style: 'margin:10px 0 6px;font-size:17px;', text: L.b3Title }),
+        el('h3', { style: 'margin:0 0 6px;font-size:19px;', text: L.b3Title }),
         el('p', { style: 'margin:0;color:var(--text-muted);font-size:13.5px;', text: L.b3Desc }),
       ]),
+      folderVisual,
     ]),
-    el('div', { className: 'lp-bento-card lp-span-6' }, [
+    el('div', { className: 'lp-bento-card lp-span-7' }, [
       el('div', {}, [
-        el('span', { className: 'badge ok', text: 'Travel & DMC Ecosystem' }),
-        el('h3', { style: 'margin:10px 0 6px;font-size:17px;', text: L.b4Title }),
-        el('p', { style: 'margin:0 0 12px;color:var(--text-muted);font-size:13.5px;', text: L.b4Desc }),
+        el('h3', { style: 'margin:0 0 6px;font-size:19px;', text: L.b4Title }),
+        el('p', { style: 'margin:0;color:var(--text-muted);font-size:13.5px;', text: L.b4Desc }),
       ]),
-      el('div', {}, [
-        el(
-          'a',
-          { className: 'btn sm', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener' },
-          [iconEl('external', 13), el('span', { text: 'tour.minhtilab.com' })]
-        ),
-      ]),
+      tourVisual,
     ]),
   ]);
 
@@ -65,20 +96,21 @@ export function renderBentoAndTools() {
     el('p', { text: L.toolsSub }),
   ]);
 
+  const ACCENTS = ['#2563eb', '#0d9488', '#7c3aed', '#ea580c'];
   const toolsGrid = el(
     'div',
     { className: 'lp-tools-grid' },
-    plugins.map((p) =>
+    plugins.map((p, i) =>
       el('div', { className: 'lp-tool-card' }, [
         el('div', { style: 'display:flex;justify-content:space-between;align-items:center;' }, [
           el('div', {
-            style: 'width:34px;height:34px;border-radius:8px;background:var(--bg-active);color:var(--accent);display:grid;place-items:center;',
-          }, [iconEl(p.icon || 'docs', 18)]),
-          el('span', { className: 'badge ok', text: 'Free' }),
+            style: `width:38px;height:38px;border-radius:10px;background:${ACCENTS[i % ACCENTS.length]}18;color:${ACCENTS[i % ACCENTS.length]};display:grid;place-items:center;`,
+          }, [iconEl(p.icon || 'docs', 19)]),
+          el('span', { className: 'badge ok', text: '100% Free' }),
         ]),
-        el('div', { style: 'font-weight:700;font-size:15px;', text: pick(p.title) }),
-        el('div', { style: 'color:var(--text-muted);font-size:12.5px;flex:1;', text: pick(p.subtitle) }),
-        el('div', { style: 'margin-top:4px;' }, [
+        el('div', { style: 'font-weight:800;font-size:15.5px;letter-spacing:-0.01em;', text: pick(p.title) }),
+        el('div', { style: 'color:var(--text-muted);font-size:13px;flex:1;line-height:1.5;', text: pick(p.subtitle) }),
+        el('div', { style: 'margin-top:6px;' }, [
           iconBtn({
             icon: 'play',
             label: L.openModule,

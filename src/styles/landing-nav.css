@@ -1,0 +1,116 @@
+.lp-root {
+  min-height: 100vh;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  position: relative;
+  overflow-x: hidden;
+  font-family: 'Plus Jakarta Sans', var(--font-sans);
+}
+
+.lp-aurora {
+  position: absolute;
+  inset: 0;
+  height: 920px;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 380px at 18% 14%, rgba(59, 130, 246, 0.15), transparent 70%),
+    radial-gradient(560px 360px at 82% 16%, rgba(99, 102, 241, 0.14), transparent 70%),
+    radial-gradient(520px 340px at 50% 42%, rgba(16, 185, 129, 0.1), transparent 72%);
+}
+
+[data-theme='dark'] .lp-aurora {
+  background:
+    radial-gradient(680px 420px at 20% 12%, rgba(37, 99, 235, 0.26), transparent 70%),
+    radial-gradient(600px 380px at 80% 18%, rgba(124, 58, 237, 0.22), transparent 70%),
+    radial-gradient(540px 340px at 50% 45%, rgba(16, 185, 129, 0.14), transparent 72%);
+}
+
+.lp-grid-bg {
+  position: absolute;
+  inset: 0;
+  height: 860px;
+  pointer-events: none;
+  background-size: 36px 36px;
+  background-image:
+    linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 85% 72% at 50% 22%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 72% at 50% 22%, #000 30%, transparent 100%);
+  opacity: 0.7;
+}
+
+.lp-nav-wrap {
+  position: sticky;
+  top: 12px;
+  z-index: 45;
+  padding: 0 20px;
+}
+
+.lp-nav-capsule {
+  max-width: 1120px;
+  margin: 0 auto;
+  height: 54px;
+  padding: 0 12px 0 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 75%, transparent);
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.lp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 14.5px;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.lp-brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.lp-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.lp-nav-link {
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.15s;
+}
+
+.lp-nav-link:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 768px) {
+  .lp-nav-links {
+    display: none;
+  }
+}
