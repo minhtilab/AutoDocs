@@ -2,7 +2,7 @@
 // Matches 1-to-1 with Build-Time Static SSG HTML (Zero Cloaking, Zapier 5%-Conversion Anatomy).
 
 import { iconEl } from '../core/icons.js';
-import { getLang, pick, setLang } from '../core/i18n.js';
+import { getLang, pick, setLang, t } from '../core/i18n.js';
 import { listPlugins } from '../core/registry.js';
 import { buildToolSeoHref, goEnterprise, goHome, goToolSeo, navigateToPlugin, withBase } from '../core/router.js';
 import { getTheme, toggleTheme } from '../core/theme.js';
@@ -20,41 +20,41 @@ export function renderToolSeoPage(rootEl, plugin, routeLang = '') {
   if (typeof document !== 'undefined') {
     document.title = S.metaTitle;
   }
-  rootEl.innerHTML = '';
+  rootEl.replaceChildren();
 
   const themeBtn = el(
     'button',
     {
       type: 'button',
-      className: 'btn sm ghost',
-      style: 'border-radius:999px;',
+      className: 'btn sm ghost pill',
+      title: t('toggleTheme'),
+      'aria-label': t('toggleTheme'),
       onClick: () => {
-        toggleTheme();
-        themeBtn.innerHTML = '';
-        themeBtn.appendChild(iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15));
+        const nextTh = toggleTheme();
+        themeBtn.replaceChildren(iconEl(nextTh === 'dark' ? 'sun' : 'moon', 15));
       },
     },
-    [iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15)]
+    [iconEl(getTheme() === 'dark' ? 'sun' : 'moon', 15)]
   );
 
   const nav = el('div', { className: 'lp-nav-wrap' }, [
     el('header', { className: 'lp-nav-capsule' }, [
-      el('div', { className: 'lp-brand', onClick: () => goHome(lang) }, [
+      el('button', { type: 'button', className: 'lp-brand', onClick: () => goHome(lang) }, [
         el('span', { className: 'lp-brand-mark', text: 'MT' }),
-        el('span', { text: 'MinhTiLab AutoDocs' }),
+        el('span', { className: 'lp-brand-text', text: 'MinhTiLab AutoDocs' }),
       ]),
       el('div', { className: 'btn-row' }, [
         el('button', {
           type: 'button',
-          className: 'btn sm ghost',
+          className: 'btn sm ghost pill',
           text: lang === 'vi' ? '← Tất cả công cụ' : '← All Free Tools',
           onClick: () => goHome(lang),
         }),
         themeBtn,
         el('button', {
           type: 'button',
-          className: 'btn sm',
-          style: 'border-radius:999px;',
+          className: 'btn sm pill',
+          'aria-label': t('toggleLang'),
           text: lang.toUpperCase(),
           onClick: () => {
             const next = lang === 'en' ? 'vi' : 'en';
@@ -65,7 +65,7 @@ export function renderToolSeoPage(rootEl, plugin, routeLang = '') {
         iconBtn({
           icon: 'play',
           label: lang === 'vi' ? 'Mở Bàn Làm Việc' : 'Launch Studio',
-          className: 'btn sm primary',
+          className: 'btn sm primary pill',
           onClick: () => navigateToPlugin(plugin.id, plugin.presets?.[0] ? { preset: plugin.presets[0] } : {}),
         }),
       ]),
@@ -98,14 +98,14 @@ export function renderToolSeoPage(rootEl, plugin, routeLang = '') {
     )
   );
 
-  const hero = el('section', { className: 'lp-hero', style: 'text-align:left;padding-top:34px;' }, [
+  const hero = el('section', { className: 'lp-hero left-align' }, [
     el('div', { className: 'lp-pill-top' }, [
       el('span', { className: 'lp-pill-dot' }),
       el('span', { text: pick(plugin.badge) }),
     ]),
-    el('h1', { className: 'lp-h1', style: 'margin:0 0 14px;max-width:1100px;', text: S.h1 }),
+    el('h1', { className: 'lp-h1', text: S.h1 }),
     el('p', { className: 'lp-answer-box', text: S.answerFirst }),
-    el('div', { className: 'lp-cta-row', style: 'justify-content:flex-start;margin-top:18px;' }, [
+    el('div', { className: 'lp-cta-row left-align' }, [
       ...presetButtons,
       el('button', {
         type: 'button',
@@ -123,8 +123,8 @@ export function renderToolSeoPage(rootEl, plugin, routeLang = '') {
       { className: 'lp-flow-grid' },
       S.flow.map((f) =>
         el('div', { className: 'lp-bento-card' }, [
-          el('strong', { style: 'font-size:15px;color:var(--accent);', text: f.step }),
-          el('p', { style: 'margin:0;font-size:13.5px;color:var(--text-secondary);line-height:1.55;', text: f.detail }),
+          el('h3', { className: 'lp-tool-title', text: f.step }),
+          el('p', { text: f.detail }),
         ])
       )
     ),
@@ -143,7 +143,7 @@ export function renderToolSeoPage(rootEl, plugin, routeLang = '') {
         el(
           'tbody',
           {},
-          S.specs.map(([k, v]) => el('tr', {}, [el('td', { style: 'font-weight:700;width:30%;', text: k }), el('td', { text: v })]))
+          S.specs.map(([k, v]) => el('tr', {}, [el('td', { className: 'spec-key-cell', text: k }), el('td', { text: v })]))
         ),
       ]),
     ]),
@@ -151,11 +151,11 @@ export function renderToolSeoPage(rootEl, plugin, routeLang = '') {
 
   const agentSection = el('section', { className: 'lp-geo-section' }, [
     el('div', { className: 'lp-bento-card' }, [
-      el('h2', { style: 'margin:0;font-size:19px;', text: lang === 'vi' ? 'Tích hợp AI Agent, Chrome WebMCP & Google Apps Script' : 'AI Agent, Chrome WebMCP & Google Apps Script Discovery' }),
-      el('p', { style: 'margin:0;font-size:13.5px;color:var(--text-secondary);', text: S.agentBlock }),
+      el('h2', { className: 'lp-tool-title', text: lang === 'vi' ? 'Tích hợp AI Agent, Chrome WebMCP & Google Apps Script' : 'AI Agent, Chrome WebMCP & Google Apps Script Discovery' }),
+      el('p', { text: S.agentBlock }),
       el('div', { className: 'btn-row' }, [
-        el('a', { className: 'btn sm', href: withBase('llms.txt'), target: '_blank', rel: 'noopener', text: '/llms.txt' }),
-        el('a', { className: 'btn sm', href: withBase('.well-known/ai-catalog.json'), target: '_blank', rel: 'noopener', text: '/.well-known/ai-catalog.json' }),
+        el('a', { className: 'btn sm', href: withBase('llms.txt'), target: '_blank', rel: 'noopener noreferrer', text: '/llms.txt' }),
+        el('a', { className: 'btn sm', href: withBase('.well-known/ai-catalog.json'), target: '_blank', rel: 'noopener noreferrer', text: '/.well-known/ai-catalog.json' }),
         el('button', { type: 'button', className: 'btn sm ghost', text: lang === 'vi' ? 'Cài đặt cho Doanh nghiệp →' : 'Custom Company Setup →', onClick: () => goEnterprise(lang) }),
       ]),
     ]),
@@ -167,9 +167,9 @@ export function renderToolSeoPage(rootEl, plugin, routeLang = '') {
       'div',
       { className: 'lp-faq-grid' },
       S.faqs.map((item) =>
-        el('div', { className: 'lp-bento-card', style: 'gap:8px;' }, [
-          el('h3', { style: 'margin:0;font-size:15.5px;', text: item.q }),
-          el('p', { style: 'margin:0;font-size:13.5px;color:var(--text-muted);line-height:1.58;', text: item.a }),
+        el('div', { className: 'lp-bento-card' }, [
+          el('h3', { text: item.q }),
+          el('p', { text: item.a }),
         ])
       )
     ),
@@ -181,10 +181,10 @@ export function renderToolSeoPage(rootEl, plugin, routeLang = '') {
       'div',
       { className: 'lp-tools-grid' },
       listPlugins().map((p) =>
-        el('a', { className: 'lp-tool-card', href: buildToolSeoHref(p, lang), style: 'text-decoration:none;color:inherit;' }, [
-          el('span', { className: 'badge ok', style: 'align-self:flex-start;', text: pick(p.shortLabel) }),
-          el('strong', { style: 'font-size:15px;', text: pick(p.title) }),
-          el('span', { style: 'font-size:12.5px;color:var(--text-muted);', text: pick(p.subtitle) }),
+        el('a', { className: 'lp-tool-card', href: buildToolSeoHref(p, lang) }, [
+          el('span', { className: 'badge ok', text: pick(p.shortLabel) }),
+          el('strong', { className: 'lp-tool-title', text: pick(p.title) }),
+          el('span', { className: 'lp-tool-sub', text: pick(p.subtitle) }),
         ])
       )
     ),

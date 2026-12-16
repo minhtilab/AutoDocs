@@ -1,8 +1,9 @@
 import { iconEl } from './icons.js';
 import { getLang, pick, setLang, t } from './i18n.js';
+import { getNetworkProof, onNetworkProofChange } from './network-guard.js';
 import { buildDeepLink } from './router.js';
-import { getTheme, toggleTheme } from './theme.js';
-import { el, iconBtn, showToast } from './ui.js';
+import { getTheme, onThemeChange, toggleTheme } from './theme.js';
+import { copyToClipboard, el, iconBtn } from './ui.js';
 import { updateWorkspaceSession } from './workspace-db.js';
 
 export function renderStudioTopbar({
@@ -20,23 +21,38 @@ export function renderStudioTopbar({
     {
       type: 'button',
       className: 'btn sm ghost',
-      title: 'Light / Dark',
-      onClick: () => {
-        toggleTheme();
-        themeBtn.innerHTML = '';
-        themeBtn.appendChild(iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15));
-      },
+      title: t('toggleTheme'),
+      'aria-label': t('toggleTheme'),
+      onClick: () => toggleTheme(),
     },
-    [iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15)]
+    [iconEl(getTheme() === 'dark' ? 'sun' : 'moon', 15)]
   );
 
-  const titleSlot = el('div', { style: 'min-width:0;display:flex;align-items:center;' });
+  const unsubTheme = onThemeChange((th) => {
+    themeBtn.replaceChildren(iconEl(th === 'dark' ? 'sun' : 'moon', 15));
+  });
+
+  const netBadge = el('span', { className: 'badge ok tm-net-badge', text: t('localBadge') });
+  function syncNetBadge(snap) {
+    if (snap.externalRequestsCount > 0) {
+      netBadge.className = 'badge amber tm-net-badge';
+      netBadge.textContent = `Ext: ${snap.externalRequestsCount}`;
+    } else {
+      netBadge.className = 'badge ok tm-net-badge';
+      netBadge.textContent = snap.isOffline ? 'Offline • 0 B' : t('localBadge');
+    }
+  }
+  syncNetBadge(getNetworkProof());
+  const unsubNet = onNetworkProofChange(syncNetBadge);
+
+  const titleSlot = el('div', { className: 'tm-title-slot' });
   function showTitleLabel(text) {
-    titleSlot.innerHTML = '';
-    titleSlot.appendChild(
-      el('strong', {
-        style: 'font-size:13.5px;cursor:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px;border-radius:4px;',
+    titleSlot.replaceChildren(
+      el('button', {
+        type: 'button',
+        className: 'tm-title-btn',
         title: t('renamePrompt'),
+        'aria-label': `${t('renamePrompt')}: ${text}`,
         text,
         onClick: () => {
           if (!session) return;
@@ -44,14 +60,17 @@ export function renderStudioTopbar({
           const saveTitle = async () => {
             if (done) return;
             done = true;
-            if (inp.value.trim() && inp.value.trim() !== session.title) {
-              await updateWorkspaceSession(session.id, { title: inp.value.trim() });
+            const nextVal = inp.value.trim();
+            if (nextVal && nextVal !== session.title) {
+              await updateWorkspaceSession(session.id, { title: nextVal });
               onSessionRenamed();
-            } else showTitleLabel(session.title);
+            } else {
+              showTitleLabel(session.title);
+            }
           };
           const inp = el('input', {
-            className: 'input',
-            style: 'height:26px;width:210px;font-weight:600;',
+            className: 'input tm-title-input',
+            'aria-label': t('renamePrompt'),
             value: session.title,
             onKeydown: (e) => {
               if (e.key === 'Enter') saveTitle();
@@ -62,8 +81,7 @@ export function renderStudioTopbar({
             },
             onBlur: saveTitle,
           });
-          titleSlot.innerHTML = '';
-          titleSlot.appendChild(inp);
+          titleSlot.replaceChildren(inp);
           setTimeout(() => {
             inp.focus();
             inp.select();
@@ -74,9 +92,11 @@ export function renderStudioTopbar({
   }
   showTitleLabel(session?.title || pick(activePlugin?.title));
 
-  const modeSwitch = el('div', { className: 'seg-switch' }, [
+  const modeSwitch = el('div', { className: 'seg-switch', role: 'tablist' }, [
     el('button', {
       type: 'button',
+      role: 'tab',
+      'aria-selected': String(activeMode === 'workspace'),
       className: `seg-btn ${activeMode === 'workspace' ? 'active' : ''}`,
       text: t('tabWorkspace'),
       onClick: () => onModeChange('workspace'),
@@ -85,6 +105,8 @@ export function renderStudioTopbar({
       'button',
       {
         type: 'button',
+        role: 'tab',
+        'aria-selected': String(activeMode === 'script'),
         className: `seg-btn ${activeMode === 'script' ? 'active' : ''}`,
         onClick: () => onModeChange('script'),
       },
@@ -92,34 +114,44 @@ export function renderStudioTopbar({
     ),
   ]);
 
-  return el('header', { className: 'tm-topbar' }, [
-    el('div', { className: 'btn-row', style: 'min-width:0;' }, [
-      iconBtn({ icon: 'sidebar', className: 'btn sm ghost', onClick: onToggleExplorer }),
+  const header = el('header', { className: 'tm-topbar' }, [
+    el('div', { className: 'tm-top-left' }, [
+      iconBtn({
+        icon: 'sidebar',
+        ariaLabel: t('toggleSidebar'),
+        title: t('toggleSidebar'),
+        className: 'btn sm ghost',
+        onClick: onToggleExplorer,
+      }),
       titleSlot,
-      el('span', { className: 'badge ok', text: t('localBadge') }),
+      netBadge,
     ]),
     modeSwitch,
-    el('div', { className: 'btn-row' }, [
+    el('div', { className: 'tm-top-right' }, [
       iconBtn({
         icon: 'link',
         label: t('shareLink'),
         className: 'btn sm ghost',
         size: 13,
-        onClick: async () => {
+        onClick: () => {
           const url = buildDeepLink(activePlugin?.id || '', session?.preset ? { preset: session.preset } : {});
-          try {
-            await navigator.clipboard.writeText(url);
-          } catch (_) {}
-          showToast(t('copiedLink'));
+          copyToClipboard(url, t('copiedLink'));
         },
       }),
       themeBtn,
       el('button', {
         type: 'button',
         className: 'btn sm',
+        'aria-label': t('toggleLang'),
         text: lang.toUpperCase(),
         onClick: () => setLang(lang === 'en' ? 'vi' : 'en'),
       }),
     ]),
   ]);
+
+  header._cleanup = () => {
+    unsubTheme();
+    unsubNet();
+  };
+  return header;
 }

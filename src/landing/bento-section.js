@@ -17,72 +17,59 @@ export function renderBentoAndTools() {
   ]);
 
   const googleVisual = el('div', { className: 'lp-bento-visual' }, [
-    el('div', { style: 'display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;' }, [
+    el('div', { className: 'btn-row' }, [
       brandChipEl('gmail'),
       brandChipEl('sheets'),
       brandChipEl('docs'),
       brandChipEl('drive'),
-      brandChipEl('calendar'),
     ]),
     el('div', {
-      style: 'background:#0f172a;color:#38bdf8;padding:9px 12px;border-radius:8px;font-family:var(--font-mono);font-size:11.5px;',
+      className: 'lp-code-snippet',
       text: 'GmailApp.createDraft(clientEmail, subject, body, { attachments: [pdfBlob] });',
     }),
   ]);
 
   const privacyVisual = el('div', { className: 'lp-bento-visual' }, [
-    el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;' }, [
-      el('span', { style: 'font-family:var(--font-mono);font-size:11px;font-weight:700;', text: 'F12 -> Network -> Fetch/XHR' }),
+    el('div', { className: 'lp-row-between' }, [
+      el('span', { className: 'mono-cell', text: 'F12 -> Network -> Fetch/XHR' }),
       el('span', { className: 'badge ok', text: 'OFFLINE + 1-CLICK RAM PIPE' }),
     ]),
-    el('div', { style: 'font-size:24px;font-weight:800;color:#16a34a;font-family:var(--font-mono);', text: '0.00 KB Uploaded' }),
+    el('div', { className: 'lp-zero-stat', text: '0.00 KB Uploaded' }),
   ]);
 
-  const folderVisual = el('div', { className: 'lp-bento-visual', style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [
+  const folderVisual = el('div', { className: 'lp-bento-visual btn-row' }, [
     brandChipEl('excel', 'Quotes_Q4.xlsx'),
     brandChipEl('word', 'Contract_Tpl.docx'),
     brandChipEl('pdf', 'ZIP + A4 Print'),
   ]);
 
-  const tourVisual = el('div', { className: 'lp-bento-visual', style: 'display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;' }, [
-    el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
+  const tourVisual = el('div', { className: 'lp-bento-visual lp-row-between' }, [
+    el('div', { className: 'btn-row' }, [
       brandChipEl('pdf', '15p Hotel Tariff.pdf'),
       brandChipEl('sheets', 'EN/VI/FR Quote'),
     ]),
     el(
       'a',
-      { className: 'btn sm primary', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener' },
+      { className: 'btn sm primary', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener noreferrer' },
       [iconEl('external', 13), el('span', { text: 'tour.minhtilab.com' })]
     ),
   ]);
 
   const bentoGrid = el('div', { className: 'lp-bento-grid' }, [
     el('div', { className: 'lp-bento-card lp-span-7' }, [
-      el('div', {}, [
-        el('h3', { style: 'margin:0 0 6px;font-size:19px;', text: L.b1Title }),
-        el('p', { style: 'margin:0;color:var(--text-muted);font-size:13.5px;', text: L.b1Desc }),
-      ]),
+      el('div', {}, [el('h3', { text: L.b1Title }), el('p', { text: L.b1Desc })]),
       googleVisual,
     ]),
     el('div', { className: 'lp-bento-card lp-span-5' }, [
-      el('div', {}, [
-        el('h3', { style: 'margin:0 0 6px;font-size:19px;', text: L.b2Title }),
-        el('p', { style: 'margin:0;color:var(--text-muted);font-size:13.5px;', text: L.b2Desc }),
-      ]),
+      el('div', {}, [el('h3', { text: L.b2Title }), el('p', { text: L.b2Desc })]),
       privacyVisual,
     ]),
     el('div', { className: 'lp-bento-card lp-span-5' }, [
-      el('div', {}, [
-        el('h3', { style: 'margin:0 0 6px;font-size:19px;', text: L.b3Title }),
-        el('p', { style: 'margin:0;color:var(--text-muted);font-size:13.5px;', text: L.b3Desc }),
-      ]),
+      el('div', {}, [el('h3', { text: L.b3Title }), el('p', { text: L.b3Desc })]),
       folderVisual,
     ]),
     el('div', { className: 'lp-bento-card lp-span-7' }, [
-      el('div', {}, [
-        el('h3', { style: 'margin:0 0 6px;font-size:19px;', text: L.b4Title }),
-        el('p', { style: 'margin:0;color:var(--text-muted);font-size:13.5px;', text: L.b4Desc }),
-      ]),
+      el('div', {}, [el('h3', { text: L.b4Title }), el('p', { text: L.b4Desc })]),
       tourVisual,
     ]),
   ]);
@@ -92,35 +79,29 @@ export function renderBentoAndTools() {
     el('p', { text: L.toolsSub }),
   ]);
 
-  const ACCENTS = ['#2563eb', '#0d9488', '#7c3aed', '#ea580c'];
   const toolsGrid = el(
     'div',
     { className: 'lp-tools-grid' },
-    plugins.map((p, i) => {
+    plugins.map((p) => {
       const seoHref = buildToolSeoHref(p, lang);
       return el('div', { className: 'lp-tool-card' }, [
-        el('div', { style: 'display:flex;justify-content:space-between;align-items:center;' }, [
-          el('div', {
-            style: `width:38px;height:38px;border-radius:10px;background:${ACCENTS[i % ACCENTS.length]}18;color:${ACCENTS[i % ACCENTS.length]};display:grid;place-items:center;`,
-          }, [iconEl(p.icon || 'docs', 19)]),
+        el('div', { className: 'lp-row-between' }, [
+          el('div', { className: 'lp-tool-icon' }, [iconEl(p.icon || 'docs', 19)]),
           el('span', { className: 'badge ok', text: '100% Free' }),
         ]),
-        el(
-          'a',
-          {
-            href: seoHref,
-            style: 'font-weight:800;font-size:16px;letter-spacing:-0.01em;color:inherit;text-decoration:none;',
-            text: pick(p.title),
-            onClick: (ev) => {
-              if (!ev.metaKey && !ev.ctrlKey) {
-                ev.preventDefault();
-                goToolSeo(p, lang);
-              }
-            },
-          }
-        ),
-        el('div', { style: 'color:var(--text-muted);font-size:13px;flex:1;line-height:1.52;', text: pick(p.subtitle) }),
-        el('div', { className: 'btn-row', style: 'margin-top:8px;' }, [
+        el('a', {
+          href: seoHref,
+          className: 'lp-tool-title',
+          text: pick(p.title),
+          onClick: (ev) => {
+            if (!ev.metaKey && !ev.ctrlKey) {
+              ev.preventDefault();
+              goToolSeo(p, lang);
+            }
+          },
+        }),
+        el('div', { className: 'lp-tool-sub', text: pick(p.subtitle) }),
+        el('div', { className: 'btn-row' }, [
           iconBtn({
             icon: 'play',
             label: L.openModule,
@@ -130,7 +111,6 @@ export function renderBentoAndTools() {
           el('a', {
             href: seoHref,
             className: 'btn sm ghost',
-            style: 'text-decoration:none;',
             text: t('techSpecsLink'),
             onClick: (ev) => {
               if (!ev.metaKey && !ev.ctrlKey) {

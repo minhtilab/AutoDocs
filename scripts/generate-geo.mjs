@@ -3,6 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildLlmsFiles, buildRobotsTxt, buildSitemapXml } from './geo-artifacts.mjs';
 import {
   buildEnterpriseStaticBody,
   buildHomeStaticBody,
@@ -146,111 +147,26 @@ for (const variant of [
     bodyHtml: buildEnterpriseStaticBody({ lang: variant.lang, basePath: BASE_PATH }),
   });
   writeOut(variant.file, html);
-  sitemapEntries.push({ loc: variant.url, en: fullUrl('en/enterprise/'), vi: fullUrl('vi/enterprise/'), xDef: fullUrl('en/enterprise/') });
+  sitemapEntries.push({ loc: urlFrom(variant), en: fullUrl('en/enterprise/'), vi: fullUrl('vi/enterprise/'), xDef: fullUrl('en/enterprise/') });
 }
 
-// 4. Smart 404.html Fallback + .nojekyll + CNAME + IndexNow Key
+function urlFrom(v) {
+  return v.url;
+}
+
+// 4. Smart 404.html Fallback + .nojekyll + CNAME + IndexNow Key + _headers
 writeOut('404.html', fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8'));
 writeOut('.nojekyll', '');
 if (SITE_ORIGIN === 'https://docs.minhtilab.com' && BASE_PATH === '/') {
   writeOut('CNAME', 'docs.minhtilab.com\n');
 }
 writeOut(`${INDEXNOW_KEY}.txt`, `${INDEXNOW_KEY}\n`);
+writeOut('robots.txt', buildRobotsTxt(fullUrl));
+writeOut('sitemap.xml', buildSitemapXml(sitemapEntries, TODAY));
 
-// 5. Tiered 2026 AI Search & SEO robots.txt (with Zapier parameter disallow)
-const aiBots = [
-  'Googlebot', 'Bingbot', 'Applebot', 'OAI-SearchBot', 'ChatGPT-User',
-  'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User',
-  'GPTBot', 'ClaudeBot', 'Google-Extended',
-];
-const robotsTxt = [
-  '# MinhTiLab GEO Standard v2.0 — AI Search, Answer Engines & Web Crawlers',
-  ...aiBots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /*?\n`),
-  'User-agent: *\nAllow: /\nDisallow: /*?\n',
-  `Sitemap: ${fullUrl('sitemap.xml')}`,
-  '',
-].join('\n');
-writeOut('robots.txt', robotsTxt);
-
-// 6. Bilingual hreflang XML Sitemap
-const xmlItems = sitemapEntries
-  .map(
-    (e) => `  <url>
-    <loc>${e.loc}</loc>
-    <lastmod>${TODAY}</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="${e.en}" />
-    <xhtml:link rel="alternate" hreflang="vi" href="${e.vi}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${e.xDef}" />
-  </url>`
-  )
-  .join('\n');
-writeOut(
-  'sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${xmlItems}\n</urlset>\n`
-);
-
-// 7. Auto-generated /llms.txt, /llms-full.txt & SEP-2127 /.well-known/ai-catalog.json
-const llmsTxt = [
-  '# MinhTiLab AutoDocs',
-  '',
-  '> 100% free, local-first paperwork and Google Workspace automation studio running strictly in browser RAM & IndexedDB (0 bytes uploaded) with 1-click self-hosted Google Apps Script V8 (.gs) bridges.',
-  '',
-  '## Core Production Tools (English)',
-  ...plugins.map((p) => `- [${p.title.en}](${fullUrl(`en/${p.seo.slugs.en}/`)}): ${p.seo.mcpTool.description}`),
-  '',
-  '## Bộ Công Cụ Tiếng Việt (Vietnamese)',
-  ...plugins.map((p) => `- [${p.title.vi}](${fullUrl(`vi/${p.seo.slugs.vi}/`)}): ${p.subtitle.vi}`),
-  '',
-  '## Machine-Readable Documentation & Ecosystem',
-  `- [Full Technical Documentation (llms-full.txt)](${fullUrl('llms-full.txt')}): Complete architecture, specs, and Q&A for all modules.`,
-  `- [AI & WebMCP Tool Catalog](${fullUrl('.well-known/ai-catalog.json')}): Structured SEP-2127 / Chrome WebMCP tool definitions.`,
-  `- [Enterprise Google Workspace Setup](${fullUrl('en/enterprise/')}): Turnkey multi-staff deployment for companies.`,
-  '- [MinhTiLab Main Ecosystem Hub](https://minhtilab.com/): Parent AI & zero-upload office automation laboratory.',
-  '',
-].join('\n');
+const { llmsTxt, llmsFull, aiCatalog } = buildLlmsFiles(plugins, fullUrl);
 writeOut('llms.txt', llmsTxt);
-
-const llmsFull = [
-  llmsTxt,
-  ...plugins.flatMap((p) => [
-    `## ${p.title.en} (${p.id})`,
-    `URL (EN): ${fullUrl(`en/${p.seo.slugs.en}/`)}`,
-    `URL (VI): ${fullUrl(`vi/${p.seo.slugs.vi}/`)}`,
-    '',
-    p.seo.en.answerFirst,
-    '',
-    ...p.seo.en.specs.map(([k, v]) => `- **${k}**: ${v}`),
-    '',
-    ...p.seo.en.faqs.map((f) => `### Q: ${f.q}\nA: ${f.a}\n`),
-  ]),
-].join('\n');
 writeOut('llms-full.txt', llmsFull);
-
-const aiCatalog = {
-  schemaVersion: '2026-07-28',
-  standard: 'SEP-2127 / Chrome WebMCP Progressive Catalog',
-  organization: {
-    name: 'MinhTiLab',
-    url: 'https://minhtilab.com/',
-    hubUrl: fullUrl(''),
-  },
-  privacyGuarantee: '100% client-side execution in browser RAM and IndexedDB (0 bytes uploaded to external servers).',
-  tools: plugins.map((p) => ({
-    name: p.seo.mcpTool.name,
-    pluginId: p.id,
-    title: p.title,
-    description: p.seo.mcpTool.description,
-    inputFormats: p.seo.mcpTool.inputFormats,
-    outputFormats: p.seo.mcpTool.outputFormats,
-    zeroUpload: p.seo.mcpTool.zeroUpload,
-    presets: p.presets || [],
-    urls: {
-      en: fullUrl(`en/${p.seo.slugs.en}/`),
-      vi: fullUrl(`vi/${p.seo.slugs.vi}/`),
-      directStudio: `${fullUrl('')}#${p.id}`,
-    },
-  })),
-};
 writeOut('.well-known/ai-catalog.json', JSON.stringify(aiCatalog, null, 2) + '\n');
 
 console.log(`✅ GEO/SSG ENGINE GENERATED ${sitemapEntries.length} STATIC ROUTES + llms.txt + ai-catalog.json + sitemap.xml!`);

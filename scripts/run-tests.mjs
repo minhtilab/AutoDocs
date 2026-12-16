@@ -31,6 +31,7 @@ import { buildGmailLoggerAppsScript } from '../src/plugins/04-gmail-logger/bluep
 import { GMAIL_PRESETS } from '../src/plugins/04-gmail-logger/presets.js';
 import gmailSeo from '../src/plugins/04-gmail-logger/seo.js';
 import { simulateEmailExtraction } from '../src/plugins/04-gmail-logger/simulator.js';
+import { runSecurityV61RegressionSuite } from './test-security-v61.mjs';
 
 // 0. Test TypingMind Workspace Folders & Saved Sessions DB + JSON Backup/Restore
 const fld = await createWorkspaceFolder('VIP Australia Retainers');
@@ -46,7 +47,7 @@ assert.ok(tree.sessions.some((s) => s.title === 'Sydney Tour Batch' && s.data?.r
 pushPipelinePayload({
   targetPluginId: 'batch-docs',
   sourcePluginId: 'bom-cockpit',
-  rows: [{ Doc_ID: 'PO-RAM-1', Client_Or_Group: 'Supplier A' }],
+  rows: [{ Doc_ID: 'PO-RAM-1', Client_Name: 'Purchasing Desk', Company: 'Supplier A', Total_Amount: 'USD 680.00' }],
   preset: 'b2b-quotes',
 });
 assert.equal(peekPipelinePayload('batch-docs')?.rows.length, 1);
@@ -99,8 +100,12 @@ assert.ok(buildDriveGatekeeperAppsScript(gateCfg).includes('copyRequiresWriterPe
 const mailCfg = GMAIL_PRESETS['ap-invoices'];
 const firstPass = simulateEmailExtraction(mailCfg.sampleEmails, new Set());
 assert.equal(firstPass[0].refCode, 'INV-2026-8841');
+assert.ok(firstPass[0].subject.includes('INV-2026-8841'));
 const secondPass = simulateEmailExtraction(mailCfg.sampleEmails, new Set([mailCfg.sampleEmails[0].msgId]));
 assert.equal(secondPass[0].status, 'SKIPPED_DUPLICATE_MSG_ID');
 assert.ok(buildGmailLoggerAppsScript(mailCfg).includes('MAX_THREADS_PER_RUN: 20'));
 
-console.log('✅ WORKSPACE DB + 1-CLICK RAM PIPELINEBUS + WEBMCP CONTRACTS + ALL 4 PLUGINS PASSED END-TO-END TESTS!');
+// 5. Run Full v6.1 Security Hardening & Session Isolation Regression Suite
+await runSecurityV61RegressionSuite();
+
+console.log('WORKSPACE DB + 1-CLICK RAM PIPELINEBUS + WEBMCP CONTRACTS + ALL 4 PLUGINS + SECURITY V6.1 PASSED!');

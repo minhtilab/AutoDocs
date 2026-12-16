@@ -1,26 +1,51 @@
 import { pick, t } from '../../core/i18n.js';
 import { el, iconBtn, renderBlueprintBox, showToast } from '../../core/ui.js';
-import { buildDriveGatekeeperAppsScript } from './blueprint.js';
+import { buildDriveGatekeeperAppsScript, GATEKEEPER_OAUTH_SCOPES } from './blueprint.js';
 import { GATEKEEPER_PRESETS } from './presets.js';
 import { buildStandardFolderTreePreview, createGateSession, expireGateSession } from './simulator.js';
+
+function formatCountdown(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
 
 export async function mount(container, ctx) {
   const initPreset = GATEKEEPER_PRESETS[ctx.session?.preset] ? ctx.session.preset : GATEKEEPER_PRESETS[ctx.params?.preset] ? ctx.params.preset : 'tvt-exam';
   let presetKey = initPreset;
   let cfg = ctx.session?.data?.portalTitle ? structuredClone(ctx.session.data) : structuredClone(GATEKEEPER_PRESETS[presetKey]);
   let simSession = createGateSession(cfg);
+  let tickTimer = null;
+  let liveBadgeNode = null;
 
   async function persist() {
     await ctx.saveSessionData(cfg, { preset: presetKey });
   }
 
+  function startCountdownLoop() {
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(() => {
+      if (simSession.status !== 'ACTIVE_VIEWER_GRANTED') return;
+      simSession.remainingSeconds = Math.max(0, (simSession.remainingSeconds || 0) - 1);
+      if (simSession.remainingSeconds === 0) {
+        simSession = expireGateSession(simSession);
+        render();
+        return;
+      }
+      if (liveBadgeNode) {
+        liveBadgeNode.textContent = `${t('activeAccess')} • ${formatCountdown(simSession.remainingSeconds)}`;
+      }
+    }, 1000);
+  }
+
   function render() {
-    container.innerHTML = '';
+    container.replaceChildren();
 
     if (ctx.mode === 'script') {
       const idCard = el('div', { className: 'card' }, [
-        el('div', { className: 'field', style: 'margin:0;' }, [
-          el('label', { text: t('driveFileId') }),
+        el('label', { className: 'field no-mb' }, [
+          el('span', { className: 'field-label', text: t('driveFileId') }),
           el('input', {
             className: 'input',
             value: cfg.targetFileId,
@@ -33,14 +58,15 @@ export async function mount(container, ctx) {
         renderBlueprintBox({
           filename: 'Timed_Drive_Gatekeeper_WebApp.gs',
           code: buildDriveGatekeeperAppsScript(cfg),
+          scopes: GATEKEEPER_OAUTH_SCOPES,
           instructions: [
             {
-              en: 'Open Google Sheet -> Extensions -> Apps Script -> paste code and run setupGatekeeperTriggers() once.',
-              vi: 'Mở Google Sheet -> Extensions -> Apps Script -> dán mã và chạy hàm setupGatekeeperTriggers() 1 lần.',
+              en: 'Open Google Sheet -> Extensions -> Apps Script -> paste code, run setupGatekeeperTriggers() once, and issue Invite Tokens from the menu.',
+              vi: 'Mở Google Sheet -> Extensions -> Apps Script -> dán mã, chạy setupGatekeeperTriggers() 1 lần và cấp mã mời Token từ menu.',
             },
             {
-              en: 'Deploy as Web App. Drive API v3 blocks Download/Copy and revokes Viewer access automatically when time expires.',
-              vi: 'Bấm Deploy -> Web App. Drive API v3 tự khóa Download/Copy và tự thu quyền chính xác từng phút.',
+              en: 'Deploy as Web App. Token-gated POST activates Drive API v3 No-Copy lock and auto-revokes Viewer access on expiry.',
+              vi: 'Bấm Deploy -> Web App. Ứng viên nhập đúng Token mới mở tính giờ, tự khóa Download/Copy và tự thu quyền khi về 00:00.',
             },
           ],
         })
@@ -48,7 +74,7 @@ export async function mount(container, ctx) {
       return;
     }
 
-    const toolbar = el('div', { className: 'toolbar-bar' }, [
+    const toolbar = el('div', { className: 'toolbar-bar', 'data-webmcp-tool': 'timed_google_drive_gatekeeper' }, [
       el('div', { className: 'seg-switch' }, Object.values(GATEKEEPER_PRESETS).map((p) =>
         el('button', {
           type: 'button',
@@ -83,16 +109,16 @@ export async function mount(container, ctx) {
 
     const configCard = el('div', { className: 'card' }, [
       el('div', { className: 'grid-3' }, [
-        el('div', { className: 'field', style: 'margin:0;' }, [
-          el('label', { text: t('portalName') }),
+        el('label', { className: 'field no-mb' }, [
+          el('span', { className: 'field-label', text: t('portalName') }),
           el('input', {
             className: 'input',
             value: cfg.portalTitle,
             onChange: async (e) => { cfg.portalTitle = e.target.value; await persist(); },
           }),
         ]),
-        el('div', { className: 'field', style: 'margin:0;' }, [
-          el('label', { text: t('windowMins') }),
+        el('label', { className: 'field no-mb' }, [
+          el('span', { className: 'field-label', text: t('windowMins') }),
           el(
             'select',
             {
@@ -107,8 +133,8 @@ export async function mount(container, ctx) {
             [30, 60, 90, 120, 240].map((m) => el('option', { value: m, selected: cfg.durationMinutes === m, text: `${m} min` }))
           ),
         ]),
-        el('div', { className: 'field', style: 'margin:0;' }, [
-          el('label', { text: t('recipient') }),
+        el('label', { className: 'field no-mb' }, [
+          el('span', { className: 'field-label', text: t('recipient') }),
           el('input', {
             className: 'input',
             value: cfg.candidateEmail,
@@ -124,20 +150,25 @@ export async function mount(container, ctx) {
     ]);
 
     const isLive = simSession.status === 'ACTIVE_VIEWER_GRANTED';
+    liveBadgeNode = el('span', {
+      className: `badge ${isLive ? 'ok' : 'rose'}`,
+      text: isLive ? `${t('activeAccess')} • ${formatCountdown(simSession.remainingSeconds)}` : t('revokedAccess'),
+    });
+
     const simGrid = el('div', { className: 'grid-2' }, [
-      el('div', { className: 'card', style: 'margin-bottom:0;' }, [
+      el('div', { className: 'card no-mb' }, [
         el('div', { className: 'card-title-row' }, [
-          el('span', { className: 'card-title', text: simSession.sessionId }),
-          el('span', { className: `badge ${isLive ? 'ok' : 'rose'}`, text: isLive ? t('activeAccess') : t('revokedAccess') }),
+          el('h2', { className: 'card-title', text: simSession.sessionId }),
+          liveBadgeNode,
         ]),
-        el('pre', { className: 'code-box wrap-lines', style: 'max-height:170px;', text: simSession.auditEvents.join('\n') }),
+        el('pre', { className: 'code-box compact wrap-lines', text: simSession.auditEvents.join('\n') }),
       ]),
-      el('div', { className: 'card', style: 'margin-bottom:0;' }, [
+      el('div', { className: 'card no-mb' }, [
         el('div', { className: 'card-title-row' }, [
-          el('span', { className: 'card-title', text: t('folderTree') }),
+          el('h2', { className: 'card-title', text: t('folderTree') }),
         ]),
-        el('div', { className: 'field' }, [
-          el('label', { text: t('clientName') }),
+        el('label', { className: 'field' }, [
+          el('span', { className: 'field-label', text: t('clientName') }),
           el('input', {
             className: 'input',
             value: cfg.sampleClient || 'TVT_Candidate_5917',
@@ -145,8 +176,7 @@ export async function mount(container, ctx) {
           }),
         ]),
         el('pre', {
-          className: 'code-box wrap-lines',
-          style: 'max-height:120px;',
+          className: 'code-box compact wrap-lines',
           text: buildStandardFolderTreePreview(cfg.sampleClient || 'TVT_Candidate_5917', cfg.folderBlueprint).join('\n'),
         }),
       ]),
@@ -156,4 +186,8 @@ export async function mount(container, ctx) {
   }
 
   render();
+  startCountdownLoop();
+  return () => {
+    if (tickTimer) clearInterval(tickTimer);
+  };
 }

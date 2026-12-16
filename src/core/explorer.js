@@ -7,6 +7,7 @@ import {
   deleteWorkspaceSession,
   exportWorkspaceJson,
   importWorkspaceJson,
+  restoreWorkspaceSession,
   toggleFolderCollapsed,
 } from './workspace-db.js';
 
@@ -18,13 +19,16 @@ export function renderFolderExplorer({
   onSelectSession,
   onRefresh,
 }) {
-  const aside = el('aside', { className: `tm-explorer ${collapsed ? 'collapsed' : ''}` });
+  const aside = el('aside', {
+    className: `tm-explorer ${collapsed ? 'collapsed' : ''}`,
+    'aria-label': t('mobileFolders'),
+  });
   const inlineFolderSlot = el('div');
   const listWrap = el('div', { className: 'tm-explorer-list' });
   let filterText = '';
 
   function openInlineFolderCreator() {
-    inlineFolderSlot.innerHTML = '';
+    inlineFolderSlot.replaceChildren();
     let submitted = false;
     const commit = async () => {
       if (submitted) return;
@@ -33,15 +37,19 @@ export function renderFolderExplorer({
         await createWorkspaceFolder(inp.value.trim());
         onRefresh();
       } else {
-        inlineFolderSlot.innerHTML = '';
+        inlineFolderSlot.replaceChildren();
       }
     };
     const inp = el('input', {
       className: 'input',
       placeholder: t('folderPrompt'),
+      'aria-label': t('folderPrompt'),
       onKeydown: (e) => {
         if (e.key === 'Enter') commit();
-        else if (e.key === 'Escape') { submitted = true; inlineFolderSlot.innerHTML = ''; }
+        else if (e.key === 'Escape') {
+          submitted = true;
+          inlineFolderSlot.replaceChildren();
+        }
       },
       onBlur: commit,
     });
@@ -50,7 +58,7 @@ export function renderFolderExplorer({
   }
 
   function paintTree() {
-    listWrap.innerHTML = '';
+    listWrap.replaceChildren();
     const q = filterText.trim().toLowerCase();
     for (const folder of tree.folders) {
       const folderSessions = tree.sessions.filter((s) => {
@@ -66,6 +74,7 @@ export function renderFolderExplorer({
         {
           type: 'button',
           className: 'folder-header',
+          'aria-expanded': String(!isFolded),
           onClick: async () => {
             await toggleFolderCollapsed(folder.id);
             onRefresh();
@@ -84,28 +93,39 @@ export function renderFolderExplorer({
         for (const ses of folderSessions) {
           const isActive = activeSession && ses.id === activeSession.id;
           itemsBox.appendChild(
-            el(
-              'div',
-              { className: `session-item ${isActive ? 'active' : ''}`, onClick: () => onSelectSession(ses) },
-              [
-                el('span', { className: 'session-title', title: ses.title, text: ses.title }),
-                el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'session-del',
-                    title: 'Delete',
-                    onClick: async (ev) => {
-                      ev.stopPropagation();
-                      if (tree.sessions.length <= 1) return;
-                      await deleteWorkspaceSession(ses.id);
-                      onRefresh();
-                    },
+            el('div', { className: `session-item ${isActive ? 'active' : ''}` }, [
+              el('button', {
+                type: 'button',
+                className: 'session-select-btn',
+                title: ses.title,
+                text: ses.title,
+                onClick: () => onSelectSession(ses),
+              }),
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'session-del',
+                  title: t('deleteItem'),
+                  'aria-label': `${t('deleteItem')}: ${ses.title}`,
+                  onClick: async (ev) => {
+                    ev.stopPropagation();
+                    if (tree.sessions.length <= 1) return;
+                    const backupCopy = structuredClone(ses);
+                    await deleteWorkspaceSession(ses.id);
+                    onRefresh();
+                    showToast(t('deletedToast'), {
+                      label: t('undoBtn'),
+                      onClick: async () => {
+                        await restoreWorkspaceSession(backupCopy);
+                        onRefresh();
+                      },
+                    });
                   },
-                  [iconEl('trash', 12)]
-                ),
-              ]
-            )
+                },
+                [iconEl('trash', 12)]
+              ),
+            ])
           );
         }
       }
@@ -116,6 +136,7 @@ export function renderFolderExplorer({
   const searchInput = el('input', {
     className: 'input',
     placeholder: t('searchPlaceholder'),
+    'aria-label': t('searchPlaceholder'),
     onInput: (e) => {
       filterText = e.target.value;
       paintTree();
@@ -154,16 +175,18 @@ export function renderFolderExplorer({
   const restoreInput = el('input', {
     type: 'file',
     accept: '.json',
-    style: 'display:none;',
+    className: 'sr-only',
+    'aria-label': t('restoreJson'),
     onChange: async (e) => {
       const f = e.target.files?.[0];
+      e.target.value = '';
       if (!f) return;
       try {
         await importWorkspaceJson(await f.text());
         showToast('Workspace restored!');
         onRefresh();
-      } catch (_) {
-        showToast('Invalid JSON.');
+      } catch (err) {
+        showToast(err?.message || 'Invalid JSON.');
       }
     },
   });

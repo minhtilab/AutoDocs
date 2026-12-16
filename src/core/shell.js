@@ -6,7 +6,7 @@ import { iconEl } from './icons.js';
 import { getLang, onLangChange, pick, setLang, t } from './i18n.js';
 import { startNetworkGuard } from './network-guard.js';
 import { getPluginById, listPlugins } from './registry.js';
-import { goEnterprise, goHome, navigateToPlugin, parseHashRoute, startRouter } from './router.js';
+import { buildToolSeoHref, goEnterprise, goHome, goToolSeo, navigateToPlugin, parseHashRoute, startRouter } from './router.js';
 import { applyThemeToDom } from './theme.js';
 import { renderStudioTopbar } from './topbar.js';
 import { el } from './ui.js';
@@ -20,9 +20,20 @@ export function createStudioShell(rootEl) {
 
   let explorerCollapsed = typeof window !== 'undefined' && window.innerWidth < 1024;
   let activeSessionId = '';
+  let lastPluginId = '';
   let activeMode = 'workspace';
   let activeCleanup = null;
+  let topbarCleanup = null;
   let renderSeq = 0;
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && !explorerCollapsed && window.innerWidth < 1024) {
+        explorerCollapsed = true;
+        renderAll();
+      }
+    });
+  }
 
   async function renderAll() {
     const seq = ++renderSeq;
@@ -36,6 +47,10 @@ export function createStudioShell(rootEl) {
     if (typeof activeCleanup === 'function') {
       activeCleanup();
       activeCleanup = null;
+    }
+    if (typeof topbarCleanup === 'function') {
+      topbarCleanup();
+      topbarCleanup = null;
     }
 
     if (route.surface === 'home') {
@@ -55,6 +70,11 @@ export function createStudioShell(rootEl) {
     }
 
     const activePlugin = getPluginById(route.pluginId);
+    if (activePlugin?.id && activePlugin.id !== lastPluginId) {
+      if (!route.params.session) activeSessionId = '';
+      lastPluginId = activePlugin.id;
+    }
+
     const [tree, viewMod] = await Promise.all([
       listWorkspaceTree(),
       activePlugin ? activePlugin.loadView() : Promise.resolve(null),
@@ -69,14 +89,14 @@ export function createStudioShell(rootEl) {
     if (seq !== renderSeq) return;
     activeSessionId = session?.id || '';
 
-    rootEl.innerHTML = '';
+    rootEl.replaceChildren();
 
-    const iconRail = el('nav', { className: 'tm-icon-rail', 'aria-label': 'Plugins' }, [
+    const iconRail = el('nav', { className: 'tm-icon-rail', 'aria-label': 'Workspace Tools' }, [
       el('button', {
         type: 'button',
         className: 'tm-logo',
-        style: 'border:0;cursor:pointer;',
-        title: 'Back to Homepage',
+        title: t('homeBack'),
+        'aria-label': t('homeBack'),
         text: 'MT',
         onClick: () => goHome(),
       }),
@@ -86,6 +106,7 @@ export function createStudioShell(rootEl) {
           {
             type: 'button',
             className: `tm-rail-btn ${p.id === activePlugin?.id ? 'active' : ''}`,
+            'aria-current': p.id === activePlugin?.id ? 'page' : undefined,
             onClick: () => {
               activeSessionId = '';
               activeMode = 'workspace';
@@ -94,15 +115,6 @@ export function createStudioShell(rootEl) {
           },
           [iconEl(p.icon || 'docs', 18), el('span', { text: pick(p.shortLabel || p.title) })]
         )
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'tm-rail-btn tm-mobile-only',
-          onClick: () => { explorerCollapsed = !explorerCollapsed; renderAll(); },
-        },
-        [iconEl('folder', 18), el('span', { text: t('mobileFolders') })]
       ),
     ]);
 
@@ -113,6 +125,7 @@ export function createStudioShell(rootEl) {
       collapsed: explorerCollapsed,
       onSelectSession: (ses) => {
         activeSessionId = ses.id;
+        lastPluginId = ses.pluginId;
         if (typeof window !== 'undefined' && window.innerWidth < 1024) explorerCollapsed = true;
         navigateToPlugin(ses.pluginId, { session: ses.id, ...(ses.preset ? { preset: ses.preset } : {}) });
       },
@@ -132,15 +145,34 @@ export function createStudioShell(rootEl) {
       onModeChange: (m) => { activeMode = m; renderAll(); },
       onSessionRenamed: () => renderAll(),
     });
+    topbarCleanup = topbar._cleanup || null;
 
     const stage = el('div', { className: 'tm-stage' });
     rootEl.appendChild(el('div', { className: 'tm-app' }, [iconRail, backdrop, explorer, el('main', { className: 'tm-main' }, [topbar, stage])]));
 
     if (activePlugin && viewMod) {
+      const lang = getLang();
+      const seoHref = buildToolSeoHref(activePlugin, lang);
+      stage.appendChild(
+        el('div', { className: 'studio-head' }, [
+          el('h1', { className: 'studio-h1', text: pick(activePlugin.title) }),
+          el('a', {
+            className: 'btn sm ghost',
+            href: seoHref,
+            text: t('techSpecsLink'),
+            onClick: (ev) => {
+              if (!ev.metaKey && !ev.ctrlKey) {
+                ev.preventDefault();
+                goToolSeo(activePlugin, lang);
+              }
+            },
+          }),
+        ])
+      );
       const mountBox = el('div');
       stage.appendChild(mountBox);
       activeCleanup = await viewMod.mount(mountBox, {
-        lang: getLang(),
+        lang,
         mode: activeMode,
         params: route.params,
         session,
@@ -158,7 +190,7 @@ export function createStudioShell(rootEl) {
         el('footer', { className: 'pro-footer' }, [
           el('span', { text: t('footerNote') }),
           el('div', { className: 'btn-row' }, [
-            el('button', { type: 'button', className: 'btn sm ghost', text: '← Home', onClick: () => goHome() }),
+            el('button', { type: 'button', className: 'btn sm ghost', text: t('homeBack'), onClick: () => goHome() }),
             el('button', { type: 'button', className: 'btn sm', text: t('copyBrief'), onClick: () => goEnterprise() }),
           ]),
         ])

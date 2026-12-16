@@ -2,13 +2,17 @@ import { BorderStyle, Document, HeadingLevel, Packer, Paragraph, Table, TableCel
 import Docxtemplater from 'docxtemplater';
 import JSZip from 'jszip';
 import PizZip from 'pizzip';
+import { assertSafeOoxmlEntries, inspectZipCentralDirectory, isSafeHeaderKey } from '../../core/sec-guards.js';
+import { el } from '../../core/ui.js';
 import { rowsToCsvString } from './spreadsheet-io.js';
 
 function sanitizeFilePart(str) {
-  return String(str || 'Document')
-    .replace(/[^a-zA-Z0-9_-]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 48);
+  return (
+    String(str || 'Document')
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 48) || 'Document'
+  );
 }
 
 function makeTableRow(label, value) {
@@ -31,7 +35,7 @@ function makeTableRow(label, value) {
 }
 
 export async function buildFormattedDocxBlob(row, meta) {
-  const entries = Object.entries(row);
+  const entries = Object.entries(row).filter(([k]) => isSafeHeaderKey(k));
   const doc = new Document({
     sections: [
       {
@@ -78,7 +82,17 @@ export async function buildStarterTemplateDocxBlob() {
   });
 }
 
+export function validateCustomDocxTemplate(templateArrayBuffer) {
+  inspectZipCentralDirectory(templateArrayBuffer);
+  const pzip = new PizZip(templateArrayBuffer);
+  const entries = Object.keys(pzip.files)
+    .filter((n) => !pzip.files[n].dir)
+    .map((n) => [n, () => pzip.files[n].asText()]);
+  assertSafeOoxmlEntries(entries, 'docx');
+}
+
 export function mergeCustomDocxTemplate(templateArrayBuffer, row) {
+  validateCustomDocxTemplate(templateArrayBuffer);
   const pzip = new PizZip(templateArrayBuffer);
   const doc = new Docxtemplater(pzip, { paragraphLoop: true, linebreaks: true });
   doc.render(row);
@@ -89,12 +103,18 @@ export function mergeCustomDocxTemplate(templateArrayBuffer, row) {
 }
 
 export async function generateBatchDocxZip({ rows, customTemplateBuffer = null, meta = {} }) {
+  if (customTemplateBuffer) validateCustomDocxTemplate(customTemplateBuffer);
   const zip = new JSZip();
+  const usedNames = new Map();
+
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const idPart = sanitizeFilePart(row.Doc_ID || `Row_${i + 1}`);
-    const namePart = sanitizeFilePart(row.Company || row.Client_Name || 'Client');
-    const filename = `${idPart}_${namePart}.docx`;
+    const namePart = sanitizeFilePart(row.Company || row.Supplier || row.Client_Name || row.Guest_Group || 'Client');
+    const baseName = `${idPart}_${namePart}`;
+    const count = (usedNames.get(baseName) || 0) + 1;
+    usedNames.set(baseName, count);
+    const filename = count === 1 ? `${baseName}.docx` : `${baseName}_${count}.docx`;
 
     if (customTemplateBuffer) {
       const mergedBytes = mergeCustomDocxTemplate(customTemplateBuffer, row);
@@ -108,18 +128,30 @@ export async function generateBatchDocxZip({ rows, customTemplateBuffer = null, 
   return zip.generateAsync({ type: 'blob' });
 }
 
+export function renderCleanPrintDom(printRoot, row, meta = {}) {
+  if (!printRoot || !row) return;
+  const tbody = el(
+    'tbody',
+    {},
+    Object.entries(row)
+      .filter(([k]) => isSafeHeaderKey(k))
+      .map(([k, v]) => el('tr', {}, [el('th', { text: k.replace(/_/g, ' ') }), el('td', { text: String(v ?? '') })]))
+  );
+  const docNode = el('div', { className: 'print-doc' }, [
+    el('h1', { text: meta.docHeading || 'OFFICIAL DOCUMENT' }),
+    el('div', { className: 'print-meta' }, [
+      `${meta.issuer || 'MinhTiLab AutoDocs'} • Reference: `,
+      el('strong', { text: String(row.Doc_ID ?? '') }),
+    ]),
+    el('table', {}, [tbody]),
+    el('p', { className: 'print-sig', text: 'Authorized Signature / Confirmation Stamp: ____________________________' }),
+  ]);
+  printRoot.replaceChildren(docNode);
+}
+
 export function printCleanPdfForRow(row, meta = {}) {
-  const printRoot = document.getElementById('print-root');
+  const printRoot = typeof document !== 'undefined' ? document.getElementById('print-root') : null;
   if (!printRoot) return;
-  const rowsHtml = Object.entries(row)
-    .map(([k, v]) => `<tr><th>${k.replace(/_/g, ' ')}</th><td>${String(v ?? '')}</td></tr>`)
-    .join('');
-  printRoot.innerHTML = `
-    <div class="print-doc">
-      <h1>${meta.docHeading || 'OFFICIAL DOCUMENT'}</h1>
-      <div class="print-meta">${meta.issuer || 'MinhTiLab AutoDocs'} &bull; Reference: <strong>${row.Doc_ID || ''}</strong></div>
-      <table><tbody>${rowsHtml}</tbody></table>
-      <p style="margin-top:24px;font-size:11px;color:#475569;">Authorized Signature / Confirmation Stamp: ____________________________</p>
-    </div>`;
-  window.print();
+  renderCleanPrintDom(printRoot, row, meta);
+  if (typeof window !== 'undefined' && typeof window.print === 'function') window.print();
 }

@@ -1,6 +1,6 @@
 import { brandChipEl } from '../core/brand-icons.js';
 import { iconEl } from '../core/icons.js';
-import { getLang, setLang } from '../core/i18n.js';
+import { getLang, setLang, t } from '../core/i18n.js';
 import { goEnterprise, goHome, navigateToPlugin, withBase } from '../core/router.js';
 import { getTheme, toggleTheme } from '../core/theme.js';
 import { el } from '../core/ui.js';
@@ -17,53 +17,80 @@ export function renderHomePage(rootEl) {
         ? 'MinhTiLab AutoDocs — Trạm Trộn Văn Bản, Kho BOM & Google Workspace Miễn Phí (Local-First)'
         : 'MinhTiLab AutoDocs — Free Local-First Paperwork & Google Workspace Studio';
   }
-  rootEl.innerHTML = '';
+  rootEl.replaceChildren();
+
+  let mobileNavOpen = false;
+  const navLinks = el('nav', { className: 'lp-nav-links', 'aria-label': 'Primary' }, [
+    el('button', {
+      type: 'button',
+      className: 'lp-nav-link',
+      text: L.navTools,
+      onClick: () => {
+        mobileNavOpen = false;
+        navLinks.classList.remove('open');
+        document.getElementById('lp-tools')?.scrollIntoView({ behavior: 'smooth' });
+      },
+    }),
+    el('button', {
+      type: 'button',
+      className: 'lp-nav-link',
+      text: L.navGoogle,
+      onClick: () => {
+        mobileNavOpen = false;
+        navLinks.classList.remove('open');
+        document.getElementById('lp-google')?.scrollIntoView({ behavior: 'smooth' });
+      },
+    }),
+    el('a', { className: 'lp-nav-link', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener noreferrer', text: L.navTour }),
+    el('button', { type: 'button', className: 'lp-nav-link', text: L.navTeams, onClick: () => goEnterprise(lang) }),
+  ]);
+
+  const menuBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: 'btn sm ghost pill lp-menu-toggle',
+      'aria-label': t('toggleMenu'),
+      'aria-expanded': 'false',
+      onClick: () => {
+        mobileNavOpen = !mobileNavOpen;
+        navLinks.classList.toggle('open', mobileNavOpen);
+        menuBtn.setAttribute('aria-expanded', String(mobileNavOpen));
+        menuBtn.replaceChildren(iconEl(mobileNavOpen ? 'close' : 'menu', 15));
+      },
+    },
+    [iconEl('menu', 15)]
+  );
 
   const themeBtn = el(
     'button',
     {
       type: 'button',
-      className: 'btn sm ghost',
-      style: 'border-radius:999px;',
-      title: 'Light / Dark',
+      className: 'btn sm ghost pill',
+      title: t('toggleTheme'),
+      'aria-label': t('toggleTheme'),
       onClick: () => {
-        toggleTheme();
-        themeBtn.innerHTML = '';
-        themeBtn.appendChild(iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15));
+        const nextTh = toggleTheme();
+        themeBtn.replaceChildren(iconEl(nextTh === 'dark' ? 'sun' : 'moon', 15));
       },
     },
-    [iconEl(getTheme() === 'light' ? 'moon' : 'sun', 15)]
+    [iconEl(getTheme() === 'dark' ? 'sun' : 'moon', 15)]
   );
 
   const nav = el('div', { className: 'lp-nav-wrap' }, [
     el('header', { className: 'lp-nav-capsule' }, [
-      el('div', { className: 'lp-brand', onClick: () => goHome(lang) }, [
+      el('button', { type: 'button', className: 'lp-brand', onClick: () => goHome(lang) }, [
         el('span', { className: 'lp-brand-mark', text: 'MT' }),
-        el('span', { text: 'MinhTiLab AutoDocs' }),
+        el('span', { className: 'lp-brand-text', text: 'MinhTiLab AutoDocs' }),
       ]),
-      el('nav', { className: 'lp-nav-links' }, [
-        el('button', {
-          type: 'button',
-          className: 'lp-nav-link',
-          text: L.navTools,
-          onClick: () => document.getElementById('lp-tools')?.scrollIntoView({ behavior: 'smooth' }),
-        }),
-        el('button', {
-          type: 'button',
-          className: 'lp-nav-link',
-          text: L.navGoogle,
-          onClick: () => document.getElementById('lp-google')?.scrollIntoView({ behavior: 'smooth' }),
-        }),
-        el('a', { className: 'lp-nav-link', href: 'https://minhtilab.com', target: '_blank', rel: 'noopener', text: 'MinhTiLab Hub' }),
-        el('a', { className: 'lp-nav-link', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener', text: L.navTour }),
-        el('button', { type: 'button', className: 'lp-nav-link', text: L.navTeams, onClick: () => goEnterprise(lang) }),
-      ]),
+      navLinks,
       el('div', { className: 'btn-row' }, [
+        menuBtn,
         themeBtn,
         el('button', {
           type: 'button',
-          className: 'btn sm',
-          style: 'border-radius:999px;',
+          className: 'btn sm pill',
+          'aria-label': t('toggleLang'),
           text: lang.toUpperCase(),
           onClick: () => {
             const next = lang === 'en' ? 'vi' : 'en';
@@ -77,8 +104,7 @@ export function renderHomePage(rootEl) {
           'button',
           {
             type: 'button',
-            className: 'btn sm primary',
-            style: 'border-radius:999px;padding:0 16px;',
+            className: 'btn sm primary pill',
             onClick: () => navigateToPlugin('batch-docs'),
           },
           [iconEl('play', 12), el('span', { text: L.openStudio })]
@@ -87,22 +113,20 @@ export function renderHomePage(rootEl) {
     ]),
   ]);
 
-  const titleEl = el('h1', { className: 'lp-h1' });
-  if (lang === 'vi') {
-    titleEl.innerHTML = 'Tự động hóa việc giấy tờ ngay trên <span class="lp-h1-accent">Trình duyệt &amp; Google Workspace</span>.';
-  } else {
-    titleEl.innerHTML = 'Automate everyday paperwork inside <span class="lp-h1-accent">your browser &amp; Google Workspace</span>.';
-  }
+  const titleEl = el('h1', { className: 'lp-h1' }, [
+    lang === 'vi' ? 'Tự động hóa việc giấy tờ ngay trên ' : 'Automate everyday paperwork inside ',
+    el('span', {
+      className: 'lp-h1-accent',
+      text: lang === 'vi' ? 'Trình duyệt & Google Workspace' : 'your browser & Google Workspace',
+    }),
+    '.',
+  ]);
 
   const brandStrip = el('div', { className: 'lp-brand-strip' }, [
     brandChipEl('excel'),
     brandChipEl('word'),
-    brandChipEl('pdf'),
     brandChipEl('sheets'),
-    brandChipEl('docs'),
     brandChipEl('drive'),
-    brandChipEl('gmail'),
-    brandChipEl('calendar'),
   ]);
 
   const hero = el('section', { className: 'lp-hero' }, [
@@ -129,10 +153,10 @@ export function renderHomePage(rootEl) {
   const footer = el('footer', { className: 'lp-footer' }, [
     el('span', { text: L.footerLeft }),
     el('div', { className: 'btn-row' }, [
-      el('a', { className: 'btn sm ghost', href: withBase('llms.txt'), target: '_blank', rel: 'noopener', text: 'llms.txt' }),
-      el('a', { className: 'btn sm ghost', href: withBase('.well-known/ai-catalog.json'), target: '_blank', rel: 'noopener', text: 'WebMCP Catalog' }),
+      el('a', { className: 'btn sm ghost', href: withBase('llms.txt'), target: '_blank', rel: 'noopener noreferrer', text: 'llms.txt' }),
+      el('a', { className: 'btn sm ghost', href: withBase('.well-known/ai-catalog.json'), target: '_blank', rel: 'noopener noreferrer', text: 'WebMCP Catalog' }),
       el('button', { type: 'button', className: 'btn sm ghost', text: L.navTeams, onClick: () => goEnterprise(lang) }),
-      el('a', { className: 'btn sm ghost', href: 'https://minhtilab.com', target: '_blank', rel: 'noopener', text: 'minhtilab.com' }),
+      el('a', { className: 'btn sm ghost', href: 'https://minhtilab.com', target: '_blank', rel: 'noopener noreferrer', text: 'minhtilab.com' }),
     ]),
   ]);
 

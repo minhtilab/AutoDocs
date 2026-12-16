@@ -1,9 +1,9 @@
 {
   "name": "minhtilab-autodocs",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "private": true,
   "type": "module",
-  "description": "MinhTiLab AutoDocs v6.0 — Free Local-First Paperwork, Google Workspace & 8-Gate GEO/WebMCP Reference Hub (docs.minhtilab.com)",
+  "description": "MinhTiLab AutoDocs v6.1 — Free Local-First Paperwork, Google Workspace & 8-Gate GEO/WebMCP Reference Hub (docs.minhtilab.com)",
   "scripts": {
     "check:arch": "node scripts/check-architecture.mjs",
     "check:geo": "node scripts/check-geo.mjs --dir=dist",

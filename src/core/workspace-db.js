@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+import { parseSafeJson } from './sec-guards.js';
 
 let db = null;
 try {
@@ -66,7 +67,7 @@ export async function listWorkspaceTree() {
 export async function getOrPickSession({ sessionId, pluginId, preset }) {
   const { sessions } = await listWorkspaceTree();
   if (sessionId) {
-    const exact = sessions.find((s) => s.id === sessionId);
+    const exact = sessions.find((s) => s.id === sessionId && (!pluginId || s.pluginId === pluginId));
     if (exact) return exact;
   }
   if (preset) {
@@ -78,7 +79,7 @@ export async function getOrPickSession({ sessionId, pluginId, preset }) {
 
 export async function createWorkspaceFolder(name) {
   const { folders } = await listWorkspaceTree();
-  const folder = { id: 'fld-' + Date.now().toString(36), name: name.trim(), order: folders.length + 1, collapsed: false };
+  const folder = { id: 'fld-' + Date.now().toString(36), name: String(name || '').trim().slice(0, 80), order: folders.length + 1, collapsed: false };
   if (db) await db.folders.put(folder).catch(() => { db = null; memFolders.push(folder); });
   else memFolders.push(folder);
   return folder;
@@ -101,7 +102,7 @@ export async function createWorkspaceSession({ pluginId, folderId, title, preset
     id: 'ses-' + Date.now().toString(36),
     pluginId,
     folderId: targetFolder,
-    title: title || `Untitled (${nowStamp().slice(11)})`,
+    title: String(title || `Untitled (${nowStamp().slice(11)})`).slice(0, 100),
     preset,
     data: null,
     updatedAt: nowStamp(),
@@ -109,6 +110,12 @@ export async function createWorkspaceSession({ pluginId, folderId, title, preset
   if (db) await db.sessions.put(ses).catch(() => { db = null; memSessions.unshift(ses); });
   else memSessions.unshift(ses);
   return ses;
+}
+
+export async function restoreWorkspaceSession(ses) {
+  if (!ses?.id) return;
+  if (db) await db.sessions.put(ses).catch(() => { db = null; memSessions.unshift(ses); });
+  else memSessions.unshift(ses);
 }
 
 export async function updateWorkspaceSession(sessionId, patch) {
@@ -141,17 +148,38 @@ export async function exportWorkspaceJson() {
 }
 
 export async function importWorkspaceJson(jsonText) {
-  const parsed = JSON.parse(jsonText);
-  if (!Array.isArray(parsed.folders) || !Array.isArray(parsed.sessions)) {
-    throw new Error('Invalid workspace backup file');
+  const parsed = parseSafeJson(jsonText);
+  if (!Array.isArray(parsed?.folders) || !Array.isArray(parsed?.sessions) || !parsed.folders.length || !parsed.sessions.length) {
+    throw new Error('Invalid workspace backup file.');
   }
+  if (parsed.folders.length > 200 || parsed.sessions.length > 500) {
+    throw new Error('Workspace backup exceeds folder/session safety bounds.');
+  }
+  const cleanFolders = parsed.folders.map((f, i) => ({
+    id: String(f?.id || `fld-${i}`).slice(0, 64),
+    name: String(f?.name || 'Folder').slice(0, 80),
+    order: Number.isFinite(Number(f?.order)) ? Number(f.order) : i + 1,
+    collapsed: Boolean(f?.collapsed),
+  }));
+  const validFolderIds = new Set(cleanFolders.map((f) => f.id));
+  const fallbackFolder = cleanFolders[0].id;
+  const cleanSessions = parsed.sessions.map((s, i) => ({
+    id: String(s?.id || `ses-${i}`).slice(0, 64),
+    pluginId: /^[a-z0-9-]{2,40}$/.test(String(s?.pluginId || '')) ? String(s.pluginId) : 'batch-docs',
+    folderId: validFolderIds.has(String(s?.folderId)) ? String(s.folderId) : fallbackFolder,
+    title: String(s?.title || 'Session').slice(0, 100),
+    preset: String(s?.preset || '').slice(0, 48),
+    data: s?.data && typeof s.data === 'object' ? s.data : null,
+    updatedAt: String(s?.updatedAt || nowStamp()).slice(0, 24),
+  }));
+
   if (db) {
     await db.folders.clear();
     await db.sessions.clear();
-    await db.folders.bulkPut(parsed.folders);
-    await db.sessions.bulkPut(parsed.sessions);
+    await db.folders.bulkPut(cleanFolders);
+    await db.sessions.bulkPut(cleanSessions);
   } else {
-    memFolders = parsed.folders;
-    memSessions = parsed.sessions;
+    memFolders = cleanFolders;
+    memSessions = cleanSessions;
   }
 }

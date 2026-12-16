@@ -11,5 +11,18 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     target: 'es2022',
+    chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/exceljs')) return 'vendor-exceljs';
+          if (id.includes('node_modules/docx/') || id.includes('node_modules/docxtemplater')) return 'vendor-docx';
+          if (id.includes('node_modules/jszip') || id.includes('node_modules/pizzip') || id.includes('node_modules/@xmldom')) {
+            return 'vendor-ooxml-zip';
+          }
+          if (id.includes('node_modules/dexie')) return 'vendor-dexie';
+        },
+      },
+    },
   },
 });

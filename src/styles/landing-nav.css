@@ -1,121 +1,85 @@
 .lp-root {
-  min-height: 100vh;
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  position: relative;
-  overflow-x: hidden;
-  font-family: 'Plus Jakarta Sans', var(--font-sans);
+  min-height: 100vh; background-color: var(--bg-surface); color: var(--text-primary);
+  position: relative; overflow-x: hidden; font-family: var(--font-sans);
 }
 
 .lp-aurora {
-  position: absolute;
-  inset: 0;
-  height: 980px;
-  pointer-events: none;
+  position: absolute; inset: 0; height: 780px; pointer-events: none;
   background:
-    radial-gradient(880px 440px at 14% 12%, rgba(59, 130, 246, 0.16), transparent 72%),
-    radial-gradient(820px 420px at 86% 15%, rgba(99, 102, 241, 0.15), transparent 72%),
-    radial-gradient(760px 380px at 50% 44%, rgba(16, 185, 129, 0.1), transparent 74%);
+    radial-gradient(840px 380px at 16% 10%, rgba(29, 78, 216, 0.1), transparent 72%),
+    radial-gradient(760px 340px at 84% 12%, rgba(13, 148, 136, 0.08), transparent 72%);
 }
 
 [data-theme='dark'] .lp-aurora {
   background:
-    radial-gradient(920px 460px at 15% 12%, rgba(37, 99, 235, 0.28), transparent 72%),
-    radial-gradient(840px 420px at 85% 16%, rgba(124, 58, 237, 0.24), transparent 72%),
-    radial-gradient(760px 380px at 50% 46%, rgba(16, 185, 129, 0.15), transparent 74%);
+    radial-gradient(860px 400px at 16% 10%, rgba(37, 99, 235, 0.18), transparent 72%),
+    radial-gradient(760px 340px at 84% 12%, rgba(13, 148, 136, 0.12), transparent 72%);
 }
 
 .lp-grid-bg {
-  position: absolute;
-  inset: 0;
-  height: 920px;
-  pointer-events: none;
-  background-size: 38px 38px;
+  position: absolute; inset: 0; height: 760px; pointer-events: none;
+  background-size: 40px 40px;
   background-image:
-    linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
-  mask-image: radial-gradient(ellipse 92% 74% at 50% 24%, #000 32%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 92% 74% at 50% 24%, #000 32%, transparent 100%);
-  opacity: 0.72;
+    linear-gradient(to right, var(--border-divider) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-divider) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 22%, #000 28%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 22%, #000 28%, transparent 100%);
+  opacity: 0.36;
 }
 
-.lp-nav-wrap {
-  position: sticky;
-  top: 12px;
-  z-index: 45;
-  padding: 0 20px;
-}
+.lp-nav-wrap { position: sticky; top: 10px; z-index: 45; padding: 0 20px; }
 
 .lp-nav-capsule {
-  width: min(1440px, 100%);
-  margin: 0 auto;
-  height: 56px;
-  padding: 0 14px 0 18px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid color-mix(in srgb, var(--border-strong) 78%, transparent);
-  box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  width: min(1440px, 100%); margin: 0 auto; min-height: 56px; padding: 6px 14px 6px 16px;
+  border-radius: 999px; background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-control); box-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.14);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 
 .lp-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  cursor: pointer;
-  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 800; font-size: 14.5px; letter-spacing: -0.02em;
+  color: var(--text-primary); background: transparent; border: 0;
+  padding: 2px 4px; border-radius: var(--radius-sm);
+  cursor: pointer; text-decoration: none; min-width: 0;
 }
 
 .lp-brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px;
+  background: var(--accent); color: #ffffff;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800;
 }
 
-.lp-nav-links {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
+.lp-brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.lp-nav-links { display: flex; align-items: center; gap: 18px; }
 
 .lp-nav-link {
-  background: transparent;
-  border: 0;
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 4px 0;
-  text-decoration: none;
-  transition: color 0.15s;
+  background: transparent; border: 0; color: var(--text-secondary);
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; padding: 6px 4px; text-decoration: none; transition: color 0.14s ease;
+}
+.lp-nav-link:hover { color: var(--accent); }
+.lp-menu-toggle { display: none; }
+
+@media (pointer: coarse), (max-width: 767px) {
+  .lp-brand, .lp-nav-link { min-height: 44px; min-width: 44px; }
 }
 
-.lp-nav-link:hover {
-  color: var(--accent);
-}
-
-@media (max-width: 860px) {
+@media (max-width: 920px) {
+  .lp-nav-wrap { padding: 0 12px; }
+  .lp-nav-capsule { border-radius: 16px; flex-wrap: wrap; padding: 8px 10px; }
+  .lp-menu-toggle { display: inline-flex; }
   .lp-nav-links {
-    display: none;
+    display: none; order: 4; width: 100%; flex-direction: column; align-items: stretch;
+    gap: 4px; padding-top: 8px; border-top: 1px solid var(--border-divider);
   }
-  .lp-nav-wrap {
-    padding: 0 12px;
-  }
+  .lp-nav-links.open { display: flex; }
+  .lp-nav-link { text-align: left; padding: 10px 8px; border-radius: var(--radius-sm); }
+  .lp-nav-link:hover { background: var(--bg-hover); }
+}
+
+@media (max-width: 480px) {
+  .lp-brand-text { display: none; }
 }

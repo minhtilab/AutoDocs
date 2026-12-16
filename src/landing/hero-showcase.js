@@ -73,14 +73,16 @@ export function renderHeroShowcase() {
     const L = LANDING_COPY[lang];
     const cur = SCENARIOS[tabIdx];
     const rec = cur.items[rowIdx] || cur.items[0];
-    wrap.innerHTML = '';
+    wrap.replaceChildren();
 
     const tabs = el(
       'div',
-      { className: 'lp-tabs-bar' },
+      { className: 'lp-tabs-bar', role: 'tablist' },
       SCENARIOS.map((s, idx) =>
         el('button', {
           type: 'button',
+          role: 'tab',
+          'aria-selected': String(idx === tabIdx),
           className: `lp-tab-btn ${idx === tabIdx ? 'active' : ''}`,
           text: s.tab[lang],
           onClick: () => { tabIdx = idx; rowIdx = 0; paint(); },
@@ -88,12 +90,10 @@ export function renderHeroShowcase() {
       )
     );
 
-    const mockRail = el('div', { className: 'lp-mock-rail' }, [
-      el('div', { style: 'width:30px;height:30px;border-radius:8px;background:#2563eb;color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center;', text: 'MT' }),
+    const mockRail = el('div', { className: 'lp-mock-rail', 'aria-hidden': 'true' }, [
+      el('div', { className: 'lp-mock-logo', text: 'MT' }),
       ...['docs', 'boxes', 'shield', 'mail'].map((ic, i) =>
-        el('div', {
-          style: `width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:${i === tabIdx ? '#fff' : '#a1a1aa'};background:${i === tabIdx ? 'rgba(37,99,235,0.9)' : 'transparent'};`,
-        }, [iconEl(ic, 16)])
+        el('div', { className: `lp-mock-icon ${i === tabIdx ? 'active' : ''}` }, [iconEl(ic, 16)])
       ),
     ]);
 
@@ -102,18 +102,19 @@ export function renderHeroShowcase() {
       { className: 'lp-mock-list' },
       cur.items.map((item, idx) =>
         el(
-          'div',
+          'button',
           {
+            type: 'button',
             className: `lp-mock-row ${idx === rowIdx ? 'active' : ''}`,
             onClick: () => { rowIdx = idx; paint(); },
           },
           [
-            el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;' }, [
-              el('span', { style: 'font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--accent);', text: item.id }),
+            el('div', { className: 'lp-row-between' }, [
+              el('span', { className: 'record-id', text: item.id }),
               el('span', { className: `badge ${item.val.includes('LOW') ? 'rose' : 'ok'}`, text: item.val }),
             ]),
-            el('div', { style: 'font-weight:700;font-size:12.5px;', text: item.party }),
-            el('div', { style: 'font-size:11.5px;color:var(--text-muted);', text: item.sub }),
+            el('div', { className: 'record-party', text: item.party }),
+            el('div', { className: 'record-partner', text: item.sub }),
           ]
         )
       )
@@ -121,21 +122,21 @@ export function renderHeroShowcase() {
 
     const mockPaper = el('div', { className: 'lp-mock-preview' }, [
       el('div', {}, [
-        el('div', { style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border-hairline);margin-bottom:14px;' }, [
-          el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, cur.apps.map((a) => brandChipEl(a))),
+        el('div', { className: 'lp-mock-head' }, [
+          el('div', { className: 'btn-row' }, cur.apps.map((a) => brandChipEl(a))),
           el('span', { className: 'badge ok', text: '0 B Server Upload' }),
         ]),
-        el('div', { style: 'padding:16px 18px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-subtle);' }, [
-          el('div', { style: 'display:flex;justify-content:space-between;margin-bottom:8px;' }, [
-            el('strong', { style: 'font-size:15px;', text: rec.party }),
-            el('span', { style: 'font-family:var(--font-mono);font-weight:700;color:var(--accent);', text: rec.id }),
+        el('div', { className: 'lp-mock-card' }, [
+          el('div', { className: 'lp-row-between' }, [
+            el('strong', { text: rec.party }),
+            el('span', { className: 'record-id', text: rec.id }),
           ]),
-          el('div', { style: 'font-size:13px;font-weight:600;margin-bottom:6px;', text: `${rec.sub}  •  ${rec.date}` }),
-          el('div', { style: 'font-size:12.5px;color:var(--text-muted);', text: rec.note }),
+          el('p', { className: 'record-party', text: `${rec.sub} • ${rec.date}` }),
+          el('p', { className: 'record-partner', text: rec.note }),
         ]),
       ]),
-      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:8px;' }, [
-        el('span', { style: 'font-size:11.5px;color:var(--text-muted);', text: lang === 'vi' ? 'Bấm vào từng dòng bên trái để xem thử' : 'Click any record on the left to inspect live' }),
+      el('div', { className: 'lp-mock-foot' }, [
+        el('span', { className: 'record-partner', text: lang === 'vi' ? 'Bấm vào từng dòng bên trái để xem thử' : 'Click any record on the left to inspect live' }),
         iconBtn({
           icon: 'play',
           label: L.tryScenario,
@@ -148,9 +149,8 @@ export function renderHeroShowcase() {
     const win = el('div', { className: 'lp-glass-bezel' }, [
       el('div', { className: 'lp-window' }, [
         el('div', { className: 'lp-win-bar' }, [
-          el('div', { className: 'lp-win-dots' }, [el('span'), el('span'), el('span')]),
-          el('span', { style: 'font-weight:600;', text: cur.winTitle }),
-          el('span', { style: 'font-family:var(--font-mono);font-size:11px;', text: 'RAM / IndexedDB' }),
+          el('span', { className: 'lp-win-title', text: cur.winTitle }),
+          el('span', { className: 'lp-win-meta', text: 'RAM / IndexedDB • 0.00 KB Sent' }),
         ]),
         el('div', { className: 'lp-studio-mock' }, [mockRail, mockList, mockPaper]),
       ]),

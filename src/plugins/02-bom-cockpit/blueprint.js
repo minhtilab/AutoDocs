@@ -1,21 +1,35 @@
+import { jsLit } from '../../core/sec-guards.js';
+
+export const BOM_OAUTH_SCOPES = [
+  'https://www.googleapis.com/auth/spreadsheets.currentonly',
+  'https://www.googleapis.com/auth/gmail.compose',
+];
+
 export function buildBomSheetsAppsScript({
   stockTab = 'Stock_Levels',
   bomTab = 'Kit_BOM',
   ledgerTab = 'Stock_Ledger',
 }) {
   return `/**
+ * @OnlyCurrentDoc
  * MinhTiLab AutoDocs — Multi-Warehouse BOM & Supplier PO Engine for Google Sheets (V8)
  * Replaces $45/seat Airtable subscriptions using concurrent-safe LockService + Gmail PO Drafts.
  */
 const BOM_CFG = {
-  STOCK_TAB: '${stockTab}',
-  BOM_TAB: '${bomTab}',
-  LEDGER_TAB: '${ledgerTab}',
+  STOCK_TAB: ${jsLit(stockTab)},
+  BOM_TAB: ${jsLit(bomTab)},
+  LEDGER_TAB: ${jsLit(ledgerTab)},
 };
+
+function safeCell_(v) {
+  if (typeof v === 'number' && isFinite(v)) return v;
+  const s = String(v == null ? '' : v);
+  return /^[\\s]*[=+\\-@|\\t\\r]/.test(s) && !/^-\\d+(?:\\.\\d+)?$/.test(s.trim()) ? "'" + s : s;
+}
 
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('📦 MinhTiLab BOM Inventory')
+    .createMenu('MinhTiLab BOM Inventory')
     .addItem('Fulfill Kit Order & Deduct Child SKUs', 'promptFulfillKit')
     .addItem('Scan Low Stock & Draft Supplier POs in Gmail', 'draftLowStockPurchaseOrders')
     .addToUi();
@@ -23,7 +37,7 @@ function onOpen() {
 
 function fulfillKitTransaction(warehouse, kitId, orderQty, orderRef) {
   const lock = LockService.getDocumentLock();
-  lock.waitLock(15000); // Prevents race conditions when UK/CA/NJ teams edit simultaneously
+  lock.waitLock(15000);
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const stockSheet = ss.getSheetByName(BOM_CFG.STOCK_TAB);
@@ -52,7 +66,16 @@ function fulfillKitTransaction(warehouse, kitId, orderQty, orderRef) {
     const ts = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
     updates.forEach((u) => {
       stockSheet.getRange(u.rowIdx + 1, 4).setValue(u.nextQty);
-      ledgerSheet.appendRow([ts, warehouse, 'KIT_SALE', kitId + ' x' + orderQty, u.childSku, -u.requiredQty, u.nextQty, orderRef || '']);
+      ledgerSheet.appendRow([
+        ts,
+        safeCell_(warehouse),
+        'KIT_SALE',
+        safeCell_(kitId + ' x' + orderQty),
+        safeCell_(u.childSku),
+        -u.requiredQty,
+        u.nextQty,
+        safeCell_(orderRef || ''),
+      ]);
     });
   } finally {
     lock.releaseLock();

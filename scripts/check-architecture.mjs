@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const MAX_LINES = 220;
 const SRC_DIR = path.resolve('src');
+const SCRIPTS_DIR = path.resolve('scripts');
 const PLUGINS_DIR = path.join(SRC_DIR, 'plugins');
 const CORE_DIR = path.join(SRC_DIR, 'core');
 const LANDING_DIR = path.join(SRC_DIR, 'landing');
@@ -22,8 +23,8 @@ function walk(dir) {
   return files;
 }
 
-// 1. Check hard per-file line budget (<= 220 lines)
-for (const file of walk(SRC_DIR)) {
+// 1. Check hard per-file line budget (<= 220 lines across both src/ and scripts/)
+for (const file of [...walk(SRC_DIR), ...walk(SCRIPTS_DIR)]) {
   checkedFiles++;
   const content = fs.readFileSync(file, 'utf8');
   const lineCount = content.split('\n').length;
@@ -36,7 +37,7 @@ for (const file of walk(SRC_DIR)) {
 // 2. Enforce Zero Core/Landing -> Plugin hardcoding ("Everything is a Plugin")
 for (const file of [...walk(CORE_DIR), ...walk(LANDING_DIR)]) {
   const rel = path.relative(process.cwd(), file);
-  if (rel.endsWith('registry.js')) continue; // registry uses dynamic glob discovery only
+  if (rel.endsWith('registry.js')) continue;
   const content = fs.readFileSync(file, 'utf8');
   if (content.includes('../plugins/') || content.includes('src/plugins/')) {
     errors.push(`[CORE_COUPLING_VIOLATION] ${rel} directly references plugins/. Core & Landing must stay 100% plugin-agnostic.`);
@@ -104,9 +105,9 @@ if (fs.existsSync(PLUGINS_DIR)) {
 }
 
 if (errors.length > 0) {
-  console.error('\n❌ ARCHITECTURE & GEO CONTRACT GATE FAILED:');
+  console.error('\nARCHITECTURE & GEO CONTRACT GATE FAILED:');
   for (const err of errors) console.error('  -', err);
   process.exit(1);
 } else {
-  console.log(`✅ ARCHITECTURE & GEO GATE PASSED: ${checkedFiles} source files verified (all <= ${MAX_LINES} lines, 100% decoupled plugins + 6-block GEO contracts).`);
+  console.log(`ARCHITECTURE & GEO GATE PASSED: ${checkedFiles} files verified (all <= ${MAX_LINES} lines across src/ & scripts/, 100% decoupled plugins + 6-block GEO contracts).`);
 }

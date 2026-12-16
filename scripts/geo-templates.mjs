@@ -8,6 +8,15 @@ export function esc(str = '') {
     .replace(/"/g, '&quot;');
 }
 
+export function safeJsonLdStringify(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
 export function buildSharedOrgNode() {
   return {
     '@type': 'Organization',
@@ -19,6 +28,7 @@ export function buildSharedOrgNode() {
       'https://github.com/minhtilab/AutoDocs',
       'https://minhtilab.com/',
       'https://docs.minhtilab.com/',
+      'https://edu.minhtilab.com/',
       'https://robot.minhtilab.com/',
     ],
   };
@@ -102,7 +112,7 @@ export function injectSeoDocument({
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
-    `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`,
+    `<script type="application/ld+json">${safeJsonLdStringify(jsonLd)}</script>`,
   ].join('\n    ');
 
   let out = baseHtml.replace(/<html[^>]*>/i, `<html lang="${esc(lang)}">`);
@@ -186,6 +196,7 @@ export function buildEnterpriseStaticBody({ lang, basePath }) {
           ? 'Toàn bộ công cụ trình duyệt và mã mẫu trên docs.minhtilab.com đều miễn phí 100%. Với doanh nghiệp cần phân quyền nhiều phòng ban, khóa chống ghi đè dữ liệu LockService cho kho BOM hoặc điều hành Tour đa nhà cung cấp, đội ngũ kỹ sư MinhTiLab nhận cài đặt trọn gói trực tiếp trên tài khoản Google Workspace nội bộ của công ty.'
           : 'All client-side tools and standard Apps Script blueprints on docs.minhtilab.com are 100% free. For companies requiring multi-department permissions, concurrent-safe LockService BOM inventory, ERP/AP invoice sync, or DMC tour operations inside their own Google Workspace, MinhTiLab delivers turnkey engineering implementations.'
       }</p>
+      <h2>${isVi ? 'Các gói triển khai kỹ thuật' : 'Turnkey Implementation Packages'}</h2>
       <table class="data-table">
         <thead><tr><th>${isVi ? 'Gói triển khai' : 'Package'}</th><th>${isVi ? 'Thời gian bàn giao' : 'Timeline'}</th><th>${isVi ? 'Phạm vi kỹ thuật' : 'Deliverables'}</th></tr></thead>
         <tbody>

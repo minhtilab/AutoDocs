@@ -2,7 +2,7 @@ import { pick, t } from '../../core/i18n.js';
 import { pushPipelinePayload } from '../../core/pipeline-bus.js';
 import { navigateToPlugin } from '../../core/router.js';
 import { el, iconBtn, renderBlueprintBox, showToast } from '../../core/ui.js';
-import { buildGmailLoggerAppsScript } from './blueprint.js';
+import { buildGmailLoggerAppsScript, GMAIL_OAUTH_SCOPES } from './blueprint.js';
 import { GMAIL_PRESETS } from './presets.js';
 import { simulateEmailExtraction } from './simulator.js';
 
@@ -17,21 +17,21 @@ export async function mount(container, ctx) {
   }
 
   function render() {
-    container.innerHTML = '';
+    container.replaceChildren();
 
     if (ctx.mode === 'script') {
       const folderInputCard = el('div', { className: 'card' }, [
         el('div', { className: 'grid-2' }, [
-          el('div', { className: 'field', style: 'margin:0;' }, [
-            el('label', { text: 'Drive Archive Folder ID' }),
+          el('label', { className: 'field no-mb' }, [
+            el('span', { className: 'field-label', text: t('archiveFolderLabel') }),
             el('input', {
               className: 'input',
               value: cfg.driveFolderId,
               onChange: async (e) => { cfg.driveFolderId = e.target.value; await persist(); render(); },
             }),
           ]),
-          el('div', { className: 'field', style: 'margin:0;' }, [
-            el('label', { text: 'Processed Gmail Label' }),
+          el('label', { className: 'field no-mb' }, [
+            el('span', { className: 'field-label', text: t('processedLabelTitle') }),
             el('input', {
               className: 'input',
               value: cfg.processedLabel,
@@ -45,6 +45,7 @@ export async function mount(container, ctx) {
         renderBlueprintBox({
           filename: 'Gmail_To_Drive_Sheets_Calendar_Poller.gs',
           code: buildGmailLoggerAppsScript(cfg),
+          scopes: GMAIL_OAUTH_SCOPES,
           instructions: [
             {
               en: 'Create a Gmail Filter applying label "To-Process" to incoming invoices/bookings, then paste this script into Google Sheets.',
@@ -89,16 +90,35 @@ export async function mount(container, ctx) {
           className: 'btn sm',
           onClick: () => {
             const targetPreset = presetKey === 'tour-bookings' ? 'tour-dmc' : 'b2b-quotes';
-            const pipedRows = extracted.map((row) => ({
-              Doc_ID: row.refCode || 'GMAIL-101',
-              Client_Or_Group: row.sender || 'Gmail Extracted Sender',
-              Company_Or_Partner: row.subject || 'Gmail Auto-Logger',
-              Service_Or_Scope: `Drive Archive: ${row.driveArchivePath}`,
-              Date_Range: row.targetDate || new Date().toISOString().slice(0, 10),
-              Total_Or_Payment: row.extractedAmount || 'Verified',
-              Email: row.sender || '',
-              Special_Notes: `RFC Message-ID: ${row.msgId} • Piped 100% in browser RAM.`,
-            }));
+            const today = new Date().toISOString().slice(0, 10);
+            const pipedRows = extracted.map((row) => {
+              const senderDomain = String(row.from || '').split('@')[1] || 'External Partner';
+              if (targetPreset === 'tour-dmc') {
+                return {
+                  Doc_ID: row.refCode || 'VCH-101',
+                  Guest_Group: row.subject || 'Tour Booking Group',
+                  Supplier: senderDomain,
+                  Email: row.from || '',
+                  Service_Details: `${row.subject || 'Reservation'} • Drive: ${row.driveArchivePath}`,
+                  Meal_Plan: 'As Confirmed',
+                  Check_In_Date: row.targetDate || today,
+                  Settlement: row.extractedAmount || 'Confirmed',
+                  Ops_Notes: `RFC Message-ID: ${row.msgId} • Piped 100% in browser RAM.`,
+                };
+              }
+              return {
+                Doc_ID: row.refCode || 'INV-101',
+                Client_Name: row.from || 'AP Billing Desk',
+                Company: senderDomain,
+                Email: row.from || '',
+                Service_Scope: `${row.subject || 'Supplier Invoice'} (Drive: ${row.driveArchivePath})`,
+                Subtotal: row.extractedAmount || 'USD 0.00',
+                Tax: 'Included',
+                Total_Amount: row.extractedAmount || 'Verified',
+                Valid_Until: row.targetDate || today,
+                Notes: `RFC Message-ID: ${row.msgId} • Piped 100% in browser RAM.`,
+              };
+            });
             pushPipelinePayload({
               targetPluginId: 'batch-docs',
               sourcePluginId: 'gmail-logger',
@@ -113,16 +133,16 @@ export async function mount(container, ctx) {
 
     const ruleCard = el('div', { className: 'card' }, [
       el('div', { className: 'grid-2' }, [
-        el('div', { className: 'field', style: 'margin:0;' }, [
-          el('label', { text: t('gmailFilter') }),
+        el('label', { className: 'field no-mb' }, [
+          el('span', { className: 'field-label', text: t('gmailFilter') }),
           el('input', {
             className: 'input',
             value: cfg.gmailQuery,
             onChange: async (e) => { cfg.gmailQuery = e.target.value; await persist(); },
           }),
         ]),
-        el('div', { className: 'field', style: 'margin:0;' }, [
-          el('label', { text: t('sampleBody') }),
+        el('label', { className: 'field no-mb' }, [
+          el('span', { className: 'field-label', text: t('sampleBody') }),
           el('textarea', {
             className: 'textarea',
             onChange: async (e) => {
@@ -135,31 +155,31 @@ export async function mount(container, ctx) {
       ]),
     ]);
 
-    const previewCard = el('div', { className: 'card', style: 'margin-bottom:0;' }, [
+    const previewCard = el('div', { className: 'card no-mb' }, [
       el('div', { className: 'card-title-row' }, [
-        el('span', { className: 'card-title', text: t('extractedRows') }),
+        el('h2', { className: 'card-title', text: t('extractedRows') }),
       ]),
       el('div', { className: 'table-wrap' }, [
         el('table', { className: 'data-table responsive-cards' }, [
           el('thead', {}, [
             el('tr', {}, [
-              el('th', { text: 'Msg ID' }),
-              el('th', { text: 'Ref' }),
-              el('th', { text: 'Amount' }),
-              el('th', { text: 'Date' }),
-              el('th', { text: 'Drive Path' }),
-              el('th', { text: 'Status' }),
+              el('th', { text: t('thMsgId') }),
+              el('th', { text: t('thRef') }),
+              el('th', { text: t('thAmount') }),
+              el('th', { text: t('thDate') }),
+              el('th', { text: t('thDrivePath') }),
+              el('th', { text: t('thStatus') }),
             ]),
           ]),
           el('tbody', {}, extracted.map((row) => {
             const isSkip = row.status.startsWith('SKIPPED');
             return el('tr', {}, [
-              el('td', { 'data-label': 'Msg ID', className: 'nowrap', style: 'font-family:var(--font-mono);', text: row.msgId }),
-              el('td', { 'data-label': 'Ref', className: 'nowrap', style: 'font-weight:600;', text: row.refCode }),
-              el('td', { 'data-label': 'Amount', className: 'nowrap', text: row.extractedAmount }),
-              el('td', { 'data-label': 'Date', className: 'nowrap', text: row.targetDate }),
-              el('td', { 'data-label': 'Drive Path', style: 'font-family:var(--font-mono);', text: row.driveArchivePath }),
-              el('td', { 'data-label': 'Status', className: 'nowrap' }, [
+              el('td', { 'data-label': t('thMsgId'), className: 'nowrap mono-cell', text: row.msgId }),
+              el('td', { 'data-label': t('thRef'), className: 'nowrap strong-cell', text: row.refCode }),
+              el('td', { 'data-label': t('thAmount'), className: 'nowrap', text: row.extractedAmount }),
+              el('td', { 'data-label': t('thDate'), className: 'nowrap', text: row.targetDate }),
+              el('td', { 'data-label': t('thDrivePath'), className: 'mono-cell', text: row.driveArchivePath }),
+              el('td', { 'data-label': t('thStatus'), className: 'nowrap' }, [
                 el('span', { className: `badge ${isSkip ? 'amber' : 'ok'}`, text: isSkip ? t('skippedDup') : t('loggedOk') }),
               ]),
             ]);

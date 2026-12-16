@@ -1,0 +1,66 @@
+.record-list { display: flex; flex-direction: column; border-top: 1px solid var(--border-divider); }
+
+.record-row {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--border-divider);
+}
+
+.record-row.active {
+  background: var(--bg-active); border-radius: var(--radius-sm);
+  padding-left: 8px; padding-right: 6px;
+}
+
+.record-select-btn {
+  flex: 1; min-width: 0; border: 0; background: transparent;
+  color: inherit; font-family: inherit; text-align: left;
+  padding: 4px 2px; cursor: pointer; touch-action: manipulation;
+}
+
+.record-top { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; flex-wrap: wrap; }
+.record-id { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--accent); }
+.record-party { font-weight: 700; color: var(--text-primary); font-size: 12.5px; }
+.record-partner { font-size: 11.5px; color: var(--text-muted); }
+
+.paper-sheet {
+  background: var(--paper-bg); color: var(--paper-ink);
+  border: 1px solid var(--paper-border); border-radius: var(--radius-md);
+  padding: 18px 20px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.paper-head {
+  border-bottom: 2px solid var(--paper-ink); padding-bottom: 10px; margin-bottom: 12px;
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
+}
+
+.paper-heading { font-size: 14.5px; font-weight: 800; }
+.paper-issuer { font-size: 11.5px; color: var(--paper-muted); }
+.paper-docid { font-family: var(--font-mono); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+@media (max-width: 640px) {
+  .paper-grid { grid-template-columns: 1fr; }
+}
+
+.paper-field {
+  display: flex; flex-direction: column; padding: 7px 10px;
+  background: var(--paper-field-bg); border-bottom: 1.5px solid var(--paper-border);
+  border-radius: 5px 5px 0 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.paper-field:focus-within { border-bottom-color: var(--accent); box-shadow: 0 0 0 2px var(--focus-ring); }
+.paper-field.full-span { grid-column: 1 / -1; }
+.paper-field-label { font-size: 10.5px; font-weight: 700; color: var(--paper-muted); text-transform: uppercase; margin-bottom: 2px; }
+
+.paper-field input, .paper-field textarea {
+  width: 100%; border: 0; background: transparent; color: var(--paper-ink);
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 2px 0; resize: none; line-height: 1.42;
+}
+
+.paper-field input:focus-visible, .paper-field textarea:focus-visible { outline: none; }
+
+@media (pointer: coarse), (max-width: 767px) {
+  .record-select-btn, .paper-field input, .paper-field textarea { min-height: 44px; min-width: 44px; }
+}

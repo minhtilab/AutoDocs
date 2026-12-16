@@ -2,7 +2,7 @@ import { t } from '../../core/i18n.js';
 import { pushPipelinePayload } from '../../core/pipeline-bus.js';
 import { navigateToPlugin } from '../../core/router.js';
 import { downloadBlob, el, fileUploadBtn, iconBtn, renderBlueprintBox, showToast } from '../../core/ui.js';
-import { buildBomSheetsAppsScript } from './blueprint.js';
+import { BOM_OAUTH_SCOPES, buildBomSheetsAppsScript } from './blueprint.js';
 import { computeMaxBuildableKits, fulfillKitSale, getLowStockAlerts, receiveRestockForLowItems } from './engine.js';
 import { WAREHOUSES } from './presets.js';
 import { exportWarehouseXlsxBuffer, importWarehouseXlsxBuffer, loadWarehouseState, resetWarehouseState, saveWarehouseState } from './store.js';
@@ -20,13 +20,14 @@ export async function mount(container, ctx) {
   }
 
   function render() {
-    container.innerHTML = '';
+    container.replaceChildren();
 
     if (ctx.mode === 'script') {
       container.appendChild(
         renderBlueprintBox({
           filename: 'MultiWarehouse_BOM_LockService_GmailPO.gs',
           code: buildBomSheetsAppsScript({}),
+          scopes: BOM_OAUTH_SCOPES,
           instructions: [
             {
               en: 'Export .XLSX from Workspace -> Open in Google Sheets (creates Stock_Levels & Stock_Ledger tabs).',
@@ -52,12 +53,20 @@ export async function mount(container, ctx) {
       el('div', { className: 'btn-row' }, [
         el(
           'select',
-          { className: 'select', style: 'width:auto;', onChange: (e) => { selectedWh = e.target.value; render(); } },
+          {
+            className: 'select auto-w',
+            'aria-label': t('hub'),
+            onChange: (e) => { selectedWh = e.target.value; render(); },
+          },
           WAREHOUSES.map((w) => el('option', { value: w.id, selected: w.id === selectedWh, text: w.label }))
         ),
         el(
           'select',
-          { className: 'select', style: 'width:auto;', onChange: (e) => { selectedKitId = e.target.value; render(); } },
+          {
+            className: 'select auto-w',
+            'aria-label': 'Kit BOM',
+            onChange: (e) => { selectedKitId = e.target.value; render(); },
+          },
           state.kits.map((k) => el('option', { value: k.kitId, selected: k.kitId === selectedKitId, text: k.name }))
         ),
         iconBtn({
@@ -91,16 +100,25 @@ export async function mount(container, ctx) {
           className: 'btn sm',
           onClick: () => {
             const sourceList = alerts.length ? alerts : whRows;
-            const poRows = sourceList.map((item, idx) => ({
-              Doc_ID: `PO-${selectedWh}-${101 + idx}`,
-              Client_Or_Group: item.supplier || 'Primary Component Supplier',
-              Company_Or_Partner: `${item.warehouse} Warehouse Replenishment`,
-              Service_Or_Scope: `${item.sku} — ${item.name} (Reorder +${item.reorderQty || 40} units)`,
-              Date_Range: new Date().toISOString().slice(0, 10),
-              Total_Or_Payment: `USD ${((item.reorderQty || 40) * (item.unitCost || 25)).toFixed(2)}`,
-              Email: item.supplierEmail || 'orders@supplier.example',
-              Special_Notes: `On-hand: ${item.onHand} (Min threshold: ${item.minStock}). Generated via 1-Click In-RAM Pipeline.`,
-            }));
+            const today = new Date().toISOString().slice(0, 10);
+            const poRows = sourceList.map((item, idx) => {
+              const qty = item.reorderQty || 40;
+              const cost = item.unitCost || 25;
+              const total = `USD ${(qty * cost).toFixed(2)}`;
+              const supplierDomain = String(item.supplierEmail || '').split('@')[1] || 'Component Supplier';
+              return {
+                Doc_ID: `PO-${item.warehouse}-${101 + idx}`,
+                Client_Name: `Purchasing Desk (${item.warehouse})`,
+                Company: supplierDomain,
+                Email: item.supplierEmail || '',
+                Service_Scope: `${item.sku} — ${item.name} (Replenish +${qty} units @ USD ${cost})`,
+                Subtotal: total,
+                Tax: 'USD 0.00',
+                Total_Amount: total,
+                Valid_Until: today,
+                Notes: `On-hand: ${item.onHand} (Min threshold: ${item.reorderPoint}). Generated via 1-Click In-RAM Pipeline.`,
+              };
+            });
             pushPipelinePayload({
               targetPluginId: 'batch-docs',
               sourcePluginId: 'bom-cockpit',

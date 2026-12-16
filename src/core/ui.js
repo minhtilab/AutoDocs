@@ -1,5 +1,6 @@
 import { iconEl } from './icons.js';
 import { pick, t } from './i18n.js';
+import { MAX_UPLOAD_BYTES } from './sec-guards.js';
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -7,11 +8,13 @@ export function el(tag, attrs = {}, children = []) {
     if (v === null || v === undefined || v === false) continue;
     if (k === 'className') node.className = v;
     else if (k === 'text') node.textContent = v;
-    else if (k === 'html') node.innerHTML = v;
-    else if (k.startsWith('on') && typeof v === 'function') {
+    else if (k === 'value' && (tag === 'input' || tag === 'textarea' || tag === 'select')) {
+      node.value = String(v);
+      node.setAttribute('value', String(v));
+    } else if (k.startsWith('on') && typeof v === 'function') {
       node.addEventListener(k.slice(2).toLowerCase(), v);
     } else {
-      node.setAttribute(k, String(v));
+      node.setAttribute(k, v === true ? '' : String(v));
     }
   }
   const list = Array.isArray(children) ? children : [children];
@@ -22,10 +25,18 @@ export function el(tag, attrs = {}, children = []) {
   return node;
 }
 
-export function iconBtn({ icon, label, className = 'btn', size = 14, onClick, title }) {
+export function iconBtn({ icon, label, ariaLabel, className = 'btn', size = 14, onClick, title, disabled = false }) {
+  const accessible = ariaLabel || label || title || icon || 'Action';
   return el(
     'button',
-    { type: 'button', className, onClick, title: title || label || '' },
+    {
+      type: 'button',
+      className,
+      onClick,
+      disabled,
+      title: title || label || ariaLabel || '',
+      'aria-label': label ? undefined : accessible,
+    },
     [icon ? iconEl(icon, size) : null, label ? el('span', { text: label }) : null]
   );
 }
@@ -34,10 +45,20 @@ export function fileUploadBtn({ icon = 'upload', label, accept, className = 'btn
   const input = el('input', {
     type: 'file',
     accept,
-    onChange: (e) => {
+    'aria-label': label,
+    onChange: async (e) => {
       const f = e.target.files?.[0];
-      if (f) onFile(f);
       e.target.value = '';
+      if (!f) return;
+      if (f.size > MAX_UPLOAD_BYTES) {
+        showToast('File > 15 MB limit.');
+        return;
+      }
+      try {
+        await onFile(f);
+      } catch (err) {
+        showToast(err?.message || 'Unable to process file.');
+      }
     },
   });
   return el('label', { className: `${className} file-btn` }, [
@@ -47,12 +68,40 @@ export function fileUploadBtn({ icon = 'upload', label, accept, className = 'btn
   ]);
 }
 
-export function showToast(message) {
+let toastTimer = null;
+
+export function showToast(message, action = null) {
+  if (typeof document === 'undefined') return;
   const existing = document.querySelector('.toast');
   if (existing) existing.remove();
-  const node = el('div', { className: 'toast', text: message });
+  if (toastTimer) clearTimeout(toastTimer);
+
+  const children = [el('span', { text: message })];
+  if (action?.label && typeof action.onClick === 'function') {
+    children.push(
+      el('button', {
+        type: 'button',
+        className: 'toast-action',
+        text: action.label,
+        onClick: () => {
+          node.remove();
+          action.onClick();
+        },
+      })
+    );
+  }
+  const node = el('div', { className: 'toast', role: 'status', 'aria-live': 'polite' }, children);
   document.body.appendChild(node);
-  setTimeout(() => node.remove(), 2400);
+  toastTimer = setTimeout(() => node.remove(), action ? 4800 : 2600);
+}
+
+export async function copyToClipboard(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(okMsg);
+  } catch (_) {
+    showToast(t('copyFail'));
+  }
 }
 
 export function downloadBlob(blob, filename) {
@@ -75,8 +124,12 @@ export function buildGmailComposeUrl({ to = '', subject = '', body = '' }) {
   return `https://mail.google.com/mail/?${params.toString()}`;
 }
 
-export function renderBlueprintBox({ filename = 'Code.gs', code = '', instructions = [] }) {
-  return el('div', { className: 'card' }, [
+export function renderBlueprintBox({ filename = 'Code.gs', code = '', scopes = [], instructions = [] }) {
+  const manifestObj = scopes.length
+    ? JSON.stringify({ timeZone: 'Asia/Ho_Chi_Minh', exceptionLogging: 'STACKDRIVER', runtimeVersion: 'V8', oauthScopes: scopes }, null, 2)
+    : '';
+
+  return el('div', { className: 'card no-mb' }, [
     el('div', { className: 'card-title-row' }, [
       el('div', { className: 'btn-row' }, [
         el('strong', { text: filename }),
@@ -87,10 +140,7 @@ export function renderBlueprintBox({ filename = 'Code.gs', code = '', instructio
           icon: 'copy',
           label: t('copyScript'),
           className: 'btn sm primary',
-          onClick: async () => {
-            await navigator.clipboard.writeText(code);
-            showToast(t('copiedScript'));
-          },
+          onClick: () => copyToClipboard(code, t('copiedScript')),
         }),
         iconBtn({
           icon: 'download',
@@ -103,34 +153,16 @@ export function renderBlueprintBox({ filename = 'Code.gs', code = '', instructio
     instructions.length
       ? el(
           'ol',
-          { style: 'margin:0 0 10px;padding-left:18px;color:var(--text-secondary);font-size:12px;' },
-          instructions.map((step) => el('li', { text: pick(step), style: 'margin-bottom:3px;' }))
+          { className: 'bp-steps' },
+          instructions.map((step) => el('li', { text: pick(step) }))
         )
       : null,
     el('pre', { className: 'code-box', text: code }),
-  ]);
-}
-
-export function renderProFooter(pluginTitle) {
-  const briefTemplate = `Hi MinhTiLab,\nWe tested "${pluginTitle}" on docs.minhtilab.com and want a custom Google Workspace setup:\n- Team size:\n- Monthly volume:\n- Workflow needed:`;
-  return el('footer', { className: 'pro-footer' }, [
-    el('span', { text: t('footerNote') }),
-    el('div', { className: 'btn-row' }, [
-      iconBtn({
-        icon: 'copy',
-        label: t('copyBrief'),
-        className: 'btn sm',
-        size: 13,
-        onClick: async () => {
-          await navigator.clipboard.writeText(briefTemplate);
-          showToast(t('briefCopied'));
-        },
-      }),
-      el(
-        'a',
-        { className: 'btn sm ghost', href: 'https://tour.minhtilab.com', target: '_blank', rel: 'noopener' },
-        [iconEl('external', 13), el('span', { text: t('tourAi') })]
-      ),
-    ]),
+    manifestObj
+      ? el('details', { className: 'bp-manifest-details' }, [
+          el('summary', { text: t('manifestSummary') }),
+          el('pre', { className: 'code-box compact', text: manifestObj }),
+        ])
+      : null,
   ]);
 }

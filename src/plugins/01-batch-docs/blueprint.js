@@ -1,24 +1,47 @@
+import { jsLit, safeDriveId } from '../../core/sec-guards.js';
+
+export const BATCH_DOCS_OAUTH_SCOPES = [
+  'https://www.googleapis.com/auth/spreadsheets.currentonly',
+  'https://www.googleapis.com/auth/documents',
+  'https://www.googleapis.com/auth/drive',
+  'https://www.googleapis.com/auth/gmail.compose',
+  'https://www.googleapis.com/auth/calendar.events',
+];
+
 export function buildBatchDocsAppsScript({
   sheetName = 'Quotes_Vouchers',
   docTemplateId = 'PASTE_GOOGLE_DOC_TEMPLATE_ID_HERE',
   rootFolderId = 'PASTE_GOOGLE_DRIVE_FOLDER_ID_HERE',
   createCalendarPin = true,
 }) {
+  const safeSheet = jsLit(sheetName);
+  const safeDocId = jsLit(safeDriveId(docTemplateId, 'PASTE_GOOGLE_DOC_TEMPLATE_ID_HERE'));
+  const safeRootId = jsLit(safeDriveId(rootFolderId, 'PASTE_GOOGLE_DRIVE_FOLDER_ID_HERE'));
+
   return `/**
  * MinhTiLab AutoDocs — Google Ecosystem Bridge (V8 Runtime)
  * Connects: Google Sheets -> Google Docs Template -> Drive Client Folder PDF -> Gmail Draft -> Google Calendar
  * Zero Third-Party Server: Runs 100% inside your own Google Workspace account.
  */
 const CFG = {
-  SHEET_NAME: '${sheetName}',
-  DOC_TEMPLATE_ID: '${docTemplateId}',
-  ROOT_DRIVE_FOLDER_ID: '${rootFolderId}',
+  SHEET_NAME: ${safeSheet},
+  DOC_TEMPLATE_ID: ${safeDocId},
+  ROOT_DRIVE_FOLDER_ID: ${safeRootId},
   CREATE_CALENDAR_EVENT: ${Boolean(createCalendarPin)},
 };
 
+function escRe_(s) {
+  return String(s).replace(/[.*+?^$()|[\\]\\\\{}]/g, '\\\\$&');
+}
+
+function safeCell_(v) {
+  const s = String(v == null ? '' : v);
+  return /^[\\s]*[=+\\-@|\\t\\r]/.test(s) && !/^-\\d+(?:\\.\\d+)?$/.test(s.trim()) ? "'" + s : s;
+}
+
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('⚡ MinhTiLab AutoDocs')
+    .createMenu('MinhTiLab AutoDocs')
     .addItem('Generate PDFs + Gmail Drafts for Pending Rows', 'processPendingRows')
     .addToUi();
 }
@@ -53,10 +76,12 @@ function processPendingRows() {
       if (currentStatus.startsWith('DRAFTED')) continue;
 
       const record = {};
-      headers.forEach((h, i) => { record[h] = rowValues[i]; });
-      if (!record.Email && !record.Client_Name) continue;
+      headers.forEach((h, i) => { if (h) record[h] = rowValues[i]; });
+      const party = record.Client_Name || record.Guest_Group || '';
+      const partner = record.Company || record.Supplier || party;
+      if (!record.Email && !party) continue;
 
-      const clientFolderName = String(record.Company || record.Client_Name || 'General').replace(/[\\\\/:*?"<>|]/g, '_');
+      const clientFolderName = String(partner || 'General').replace(/[\\\\/:*?"<>|]/g, '_').slice(0, 80);
       const clientFolder = getOrCreateSubfolder_(rootFolder, clientFolderName);
       const docName = (record.Doc_ID || 'DOC-' + (r + 1)) + '_' + clientFolderName;
 
@@ -64,7 +89,7 @@ function processPendingRows() {
       const doc = DocumentApp.openById(copyFile.getId());
       const body = doc.getBody();
       Object.keys(record).forEach((key) => {
-        body.replaceText('\\\\{\\\\{' + key + '\\\\}\\\\}', String(record[key] ?? ''));
+        body.replaceText('\\\\{\\\\{' + escRe_(key) + '\\\\}\\\\}', String(record[key] ?? ''));
       });
       doc.saveAndClose();
 
@@ -72,29 +97,32 @@ function processPendingRows() {
       const pdfFile = clientFolder.createFile(pdfBlob);
 
       if (record.Email) {
-        const subject = '[' + (record.Doc_ID || 'Document') + '] ' + (record.Company || record.Client_Name);
-        const emailBody = 'Dear ' + (record.Client_Name || 'Partner') + ',\\n\\n'
-          + 'Please find attached "' + docName + '.pdf" (' + (record.Service_Scope || '') + ').\\n'
-          + 'Total / Status: ' + (record.Total_Amount || '') + '\\n\\nBest regards,';
+        const scope = record.Service_Scope || record.Service_Details || '';
+        const total = record.Total_Amount || record.Settlement || '';
+        const subject = '[' + (record.Doc_ID || 'Document') + '] ' + partner;
+        const emailBody = 'Dear ' + (party || 'Partner') + ',\\n\\n'
+          + 'Please find attached "' + docName + '.pdf" (' + scope + ').\\n'
+          + 'Total / Status: ' + total + '\\n\\nBest regards,';
         GmailApp.createDraft(String(record.Email).trim(), subject, emailBody, {
           attachments: [pdfBlob],
         });
       }
 
-      if (CFG.CREATE_CALENDAR_EVENT && record.Valid_Until) {
-        const dt = new Date(record.Valid_Until);
+      const targetDate = record.Valid_Until || record.Check_In_Date;
+      if (CFG.CREATE_CALENDAR_EVENT && targetDate) {
+        const dt = new Date(targetDate);
         if (!isNaN(dt.getTime())) {
           CalendarApp.getDefaultCalendar().createAllDayEvent(
-            '📌 ' + docName + ' (' + (record.Total_Amount || '') + ')',
+            docName + ' (' + (record.Total_Amount || record.Settlement || '') + ')',
             dt,
-            { description: record.Notes || record.Service_Scope || '' }
+            { description: String(record.Notes || record.Ops_Notes || '') }
           );
         }
       }
 
       const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
-      sheet.getRange(r + 1, statusCol + 1).setValue('DRAFTED ' + stamp);
-      sheet.getRange(r + 1, statusCol + 2).setValue(pdfFile.getUrl());
+      sheet.getRange(r + 1, statusCol + 1).setValue(safeCell_('DRAFTED ' + stamp));
+      sheet.getRange(r + 1, statusCol + 2).setValue(safeCell_(pdfFile.getUrl()));
       processed++;
     }
     ss.toast('Completed! Generated ' + processed + ' PDFs & Gmail Drafts.');
